@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>street</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="stage">
+    <main class="world" id="street">
+      <img class="sprite sprite--cat" src="images/cat.png" alt="고양이">
+      <img class="sprite sprite--museum" src="images/museum.png" alt="박물관">
+      <img class="sprite sprite--friend" src="images/friend.png" alt="친구">
+    </main>
+  </div>
+
+  <header class="hud">
+    <nav aria-label="메뉴">
+      <a class="btn btn--street" href="#street">
+        <img class="btn__bg" src="images/street_button.png" alt="">
+        <span class="btn__label">street</span>
+      </a>
+      <a class="btn btn--exit" href="#exit">
+        <img class="btn__bg" src="images/exit_button.png" alt="">
+        <span class="btn__label">exit</span>
+      </a>
+    </nav>
+  </header>
+
+  <footer class="dialog">
+    <img class="dialog__line" src="images/line.png" alt="">
+    <img class="dialog__icon" src="images/friend_icon.png" alt="친구 얼굴">
+  </footer>
+
+  <script src="js/script.js"></script>
+
+<div class="scene" id="scene-museum" hidden>
+  <img class="scene__bg" src="images/museum_background.jpg" alt="박물관 내부">
+    <img class="scene__item scene__item--vase" src="images/vase.png" alt="꽃병">
+    <img class="scene__item scene__item--man" src="images/man.png" alt="아저씨">
+  <nav aria-label="메뉴">
+    <a class="btn btn--street btn--museum" href="#street">
+      <img class="btn__bg" src="images/museum_button.png" alt="">
+            <span class="btn__label btn__label--museum">museum</span>
+    </a>
+    <a class="btn btn--exit" href="#exit">
+      <img class="btn__bg" src="images/exit_button.png" alt="">
+      <span class="btn__label">exit</span>
+    </a>
+  </nav>
+</div>
+
+<div class="scene" id="scene-cat" hidden>
+  <img class="scene__bg" src="images/cat_background.jpg" alt="고양이 화면">
+  <nav aria-label="메뉴">
+    <a class="btn btn--street" href="#street">
+      <img class="btn__bg" src="images/street_button.png" alt="">
+      <span class="btn__label">cat</span>
+    </a>
+    <a class="btn btn--exit" href="#exit">
+      <img class="btn__bg" src="images/exit_button.png" alt="">
+      <span class="btn__label">exit</span>
+    </a>
+  </nav>
+</div>
+
+<script>
+(function () {
+  var museum = document.querySelector(".sprite--museum");
+  var cat = document.querySelector(".sprite--cat");
+  var sceneMuseum = document.getElementById("scene-museum");
+  var sceneCat = document.getElementById("scene-cat");
+  var opened = null; // 지금 열려 있는 새 화면
+
+  function openScene(scene) {
+    scene.hidden = false;
+    opened = scene;
+  }
+
+  function closeScene() {
+    if (opened) opened.hidden = true;
+    opened = null;
+  }
+
+    var exitButtons = document.querySelectorAll(".scene .btn--exit");
+  exitButtons.forEach(function (btn) {
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      closeScene();
+    });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Escape") { closeScene(); return; }
+    if (e.code !== "Space") return;
+    if (opened) { e.preventDefault(); return; }
+    if (museum && museum.classList.contains("is-near")) {
+      e.preventDefault();
+      openScene(sceneMuseum);
+    } else if (cat && cat.classList.contains("is-near")) {
+      e.preventDefault();
+      openScene(sceneCat);
+    }
+  });
+})();
+</script>
+
+<img id="bubble" src="images/bubble.png" alt="">
+
+<script>
+  (function () {
+    const bubble = document.getElementById('bubble');
+    let x = 0, y = 0;
+    let vx = 3, vy = 2; // 이동 속도
+    let running = true;
+
+    function move() {
+      if (!running) return;
+
+      const maxX = window.innerWidth - bubble.offsetWidth;
+      const maxY = window.innerHeight - bubble.offsetHeight;
+
+      x += vx;
+      y += vy;
+
+      if (x <= 0)    { x = 0;    vx = -vx; }
+      if (x >= maxX) { x = maxX; vx = -vx; }
+      if (y <= 0)    { y = 0;    vy = -vy; }
+      if (y >= maxY) { y = maxY; vy = -vy; }
+
+      bubble.style.transform = `translate(${x}px, ${y}px)`;
+      requestAnimationFrame(move);
+    }
+
+    bubble.addEventListener('click', function () {
+      running = false;
+      bubble.remove();
+    });
+
+    bubble.onload = move;
+    if (bubble.complete) move();
+  })();
+</script>
+
+</body>
+</html>
