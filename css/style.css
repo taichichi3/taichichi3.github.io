@@ -1055,40 +1055,4 @@ a { color: inherit; text-decoration: none; }
   width: 70vw;                  /* 설명이 들어갈 칸 크기 */
   max-height: 75vh;
   overflow-y: auto;             /* 길어지면 안에서 스크롤 */
-  text-align: left;             /* 전부 왼쪽 정렬 */
-}
-
-/* 이미지 | 설명 두 칸으로 한 줄씩 */
-.tutorial__rows {
-  display: grid;
-  grid-template-columns: auto 1fr;   /* 왼쪽: 이미지, 오른쪽: 설명 */
-  align-items: center;               /* 이미지와 글자 세로 가운데 맞추기 */
-  column-gap: 3vh;                   /* 이미지와 글자 사이 간격 */
-  row-gap: 2.5vh;                    /* 줄 사이 간격 */
-}
-
-/* tutorial_1~3 이미지 */
-.tutorial__img {
-  height: 6.5vh;                /* 거리 버튼과 같은 높이 (가로는 비율대로) */
-  width: auto;
-}
-
-/* 설명 글자 이미지 (tutorial_1-1 ~ 3-1, 4 ~ 6) */
-.tutorial__line {
-  height: 4vh;                  /* 글자 이미지 높이 (가로는 비율대로) */
-  width: auto;
-  justify-self: start;          /* 왼쪽 정렬 */
-}
-/* 세로가 조금 더 긴 그림(1138px)은 글자 크기가 똑같아 보이게 살짝 키움 */
-.tutorial__line--tall {
-  height: calc(4vh * 1138 / 1068);
-}
-
-/* 아래 안내 문장들: 위 표와 간격 두기 */
-.tutorial__notes {
-  margin-top: 6vh;              /* 위 이미지 줄들과의 간격 */
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;      /* 왼쪽 정렬 (이미지가 늘어나지 않게) */
-  gap: 1.2vh;                   /* 줄 사이 간격 */
 }
