@@ -9,8 +9,8 @@
    1. Font
    ========================================================== */
 @font-face {
-  font-family: "Rascal";
-  src: url("../fonts/RASCAL__.TTF") format("truetype");
+  font-family: "Mona12";
+  src: url("../fonts/Mona12.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -26,9 +26,9 @@
 :root {
   --bg-base: #e5edc0;
   --ink: #000;
-  --font-display: "Rascal", cursive;
+    --font-display: "Mona12", sans-serif;
 
-  --tiles: 8;                                   /* 배경 이어 붙일 장수 */
+  --tiles: 4;                                   /* 배경 이어 붙일 장수 */
   --tile-w: calc(100vh * 2231 / 1278);          /* 배경 1장의 가로폭 (세로 100vh에 맞춤) */
   --u: calc(var(--tile-w) / 100);               /* 타일 폭의 1% */
 }
@@ -42,6 +42,7 @@ body {
 }
 
 img { display: block; height: auto; }
+[hidden] { display: none !important; }   /* hidden 붙은 건 무조건 안 보이게 */
 a { color: inherit; text-decoration: none; }
 
 /* ==========================================================
@@ -60,6 +61,7 @@ a { color: inherit; text-decoration: none; }
   height: 100%;
   width: calc(var(--tile-w) * var(--tiles));
   background: var(--bg-base) url("../images/background.png") left top / auto 100% repeat-x;
+  isolation: isolate;   /* 맵 안의 앞뒤 순서가 버튼·대사창·버블 위로 올라오지 않게 */
 }
 
 /* ==========================================================
@@ -67,10 +69,24 @@ a { color: inherit; text-decoration: none; }
    ========================================================== */
 .sprite { position: absolute; }
 
+.sprite--mountain {
+  left: calc(221.4 * var(--u));
+  top: 24%;
+  width: calc(22.1 * var(--u));
+  filter: none;
+  transition: filter 0.2s;
+}
+
+.sprite--mountain.is-near {
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
+}
+
+
 .sprite--cat {
-  left: calc(29.138 * var(--u));
-  top: 36.17%;
-  width: calc(5.931 * var(--u));
+  left: calc(104 * var(--u));
+  top: 63.79%;
+  width: calc(4.2 * var(--u));
   filter: none;
   transition: filter 0.2s;
 }
@@ -80,10 +96,26 @@ a { color: inherit; text-decoration: none; }
           drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
 }
 
+.sprite--cat2 {
+  left: calc(350.6 * var(--u));
+  top: 45.03%;
+  width: calc(4.2 * var(--u));
+  filter: none;
+  transition: filter 0.2s;
+}
+
+.sprite--cat2.is-near {
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
+}
+
+/* 숨겨져 있을 때 확실히 안 보이게 (vacant에서 '있어!' 고르면 나타남) */
+.sprite--cat2[hidden] { display: none; }
+
 .sprite--museum {
-  left: calc(150 * var(--u));
-  top: 16%;
-  width: calc(25 * var(--u));
+  left: calc(55.5 * var(--u));
+  top: 16.84%;
+  width: calc(28.1 * var(--u));
   filter: none;
   transition: filter 0.2s;
 }
@@ -94,9 +126,71 @@ a { color: inherit; text-decoration: none; }
 }
 
 .sprite--friend {
-  left: calc(56.214 * var(--u));
-  top: 51.006%;
-  width: calc(5.916 * var(--u));
+  left: calc(16.8 * var(--u));
+  top: 74.5%;
+  width: calc(2.76 * var(--u));
+}
+
+/* 걷는 중: 스프라이트 시트에서 한 칸만 보이게 */
+.sprite--friend.is-walking {
+  top: calc(74.5% - 1.74 * var(--u));      /* 걸을 때 발 위치 맞추기 */
+  width: calc(10 * var(--u));            /* 걸을 때만 이 크기 */
+  margin-left: calc(-3.54 * var(--u));     /* 커진 만큼 왼쪽으로 당겨서 제자리 맞추기 */
+  aspect-ratio: var(--walk-ratio, 1);   /* 한 칸의 비율 (JS가 자동 계산) */
+  object-fit: cover;                     /* 시트를 높이에 맞추고 넘치는 칸은 숨김 */
+  object-position: 0 0;                  /* 첫 칸부터 시작 */
+}
+
+.sprite--subway {
+  left: calc(9.9 * var(--u));
+  top: 58.29%;
+  width: calc(18 * var(--u));
+  transform: scaleX(-1);                   /* 좌우반전 */
+  filter: none;
+  transition: filter 0.2s;
+}
+
+.sprite--subway.is-near {
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
+}
+
+#scene-subway {
+  background: #fff;
+}
+
+.sprite--vacant {
+  left: calc(303.6 * var(--u));
+  top: 32.64%;
+  width: calc(18.9 * var(--u));
+  filter: none;
+  transition: filter 0.2s;
+}
+
+.sprite--vacant.is-near {
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
+}
+
+#scene-vacant {
+  background: #fff;
+}
+
+.sprite--mushroom {
+  left: calc(145.8 * var(--u));
+  top: 6.46%;
+  width: calc(20.2 * var(--u));
+  filter: none;
+  transition: filter 0.2s;
+}
+
+.sprite--mushroom.is-near {
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
+}
+
+#scene-mushroom {
+  background: #fff;
 }
 
 /* ==========================================================
@@ -106,41 +200,118 @@ a { color: inherit; text-decoration: none; }
   position: fixed;
   top: 4.14vh;
   display: block;
+  padding: 0;
+  border: none;
+  background: none;
 }
 
-.btn__bg { width: 100%; }
+/* 버튼 그림 */
+.btn__bg {
+  display: block;
+  height: 6.5vh;                /* 버튼 그림 크기 (높이 기준, 가로는 비율대로) */
+  width: auto;
+}
+.btn:not(.btn--text) .btn__label { display: none; }   /* 그림 버튼은 글자 숨김 */
+
+/* 그림이 없는 버튼 (공터): 예전처럼 흰 둥근 버튼 + 글자 */
+.btn--text {
+  padding: 1.6vh calc(1.5 * var(--u)) 1.4vh;
+  border-radius: 999px;
+  background: #fff;
+}
+.btn--text .btn__bg { display: none; }
 
 .btn__label {
-  position: absolute;
-  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: calc(2.02 * var(--u));
+  font-size: calc(2.02 * var(--u) - 3px);   /* 지금보다 3px 작게 */
   line-height: 1;
   color: var(--ink);
   white-space: nowrap;
 }
 
-.btn--street { left: calc(2.25 * var(--u));  width: calc(7.49 * var(--u)); }
-.btn--exit   { right: calc(2.68 * var(--u)); width: calc(7.41 * var(--u)); }
-.btn--museum { width: calc(9.75 * var(--u)); }
-.btn__label--museum { padding-bottom: 0.4vh; }
+.btn--street { left: calc(2.25 * var(--u)); }
+.btn--exit   { right: calc(2.68 * var(--u)); }
+.btn--museum { width: auto; }
+.btn__label--museum { padding-bottom: 0; }
+
+/* 지하철 화면 거리 버튼: 대화 끝나면 빛나기 */
+.btn.is-ready {
+  animation: readyBlink 1.2s ease-in-out infinite;   /* 1.2s = 한 번 반짝이는 시간 */
+}
+@keyframes readyBlink {
+  0%, 100% {
+    filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(255, 255, 255, 0.95))
+            drop-shadow(0 0 calc(0.5 * var(--u)) rgba(255, 255, 255, 0.95));
+  }
+  50% {
+    filter: drop-shadow(0 0 calc(0.1 * var(--u)) rgba(255, 255, 255, 0))
+            drop-shadow(0 0 calc(0.1 * var(--u)) rgba(255, 255, 255, 0));
+  }
+}
 
 /* ==========================================================
    6. Dialog (하단 말풍선, 화면 아래 가운데 고정)
    ========================================================== */
 .dialog {
   position: fixed;
-  top: 84.2vh;
+  bottom: 3vh;                   /* 화면 아래에서 띄운 거리 */
   left: 50%;
   transform: translateX(-50%);
-  width: calc(33.7 * var(--u));
+  width: calc(60 * var(--u));    /* 대사창 가로 길이 */
+  display: flex;
+  align-items: center;
+  gap: calc(1.5 * var(--u));     /* 캐릭터 박스와 글자 사이 간격 */
+  padding: calc(1 * var(--u));   /* 흰 박스 안쪽 여백 */
+  border-radius: calc(0.8 * var(--u));
+  background: #fff;              /* 흰 색 박스 */
 }
 
-.dialog__line { width: 100%; }
+.dialog[hidden] { display: none; }   /* hidden일 때 확실히 숨기기 */
+
+/* 왼쪽 까만 박스 */
+.dialog__face {
+  flex: none;
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  background: #dee2e6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* 까만 박스 위 캐릭터 이미지 */
+.dialog__portrait {
+  width: 85%;
+  height: 85%;
+  object-fit: contain;
+}
+
+/* 오른쪽: 이름 + 대사 */
+.dialog__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6vh;
+  padding-top: 0vh;                        /* 키우면 글자가 아래로 */
+  padding-bottom: 3vh;                     /* 키우면 글자가 위로 */
+  padding-left: calc(0.2 * var(--u));        /* 키우면 글자가 오른쪽으로 */
+}
+
+/* 캐릭터 이름 (대사보다 1px 크게) */
+.dialog__name {
+  font-family: var(--font-display);
+  font-size: calc(1.3 * var(--u) + 1px);
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.dialog__line { display: none; }   /* 예전 대사창 이미지 숨기기 */
 
 .dialog__icon {
   position: absolute;
@@ -169,24 +340,719 @@ a { color: inherit; text-decoration: none; }
   position: absolute;
 }
 
-.scene__item--vase {
-  left: 50%;     /* 가로 위치 (왼쪽에서부터) */
-  top: 10%;      /* 세로 위치 (위에서부터) */
-  width: 10%;    /* 크기 */
-}
-
-.scene__item--man {
-  left: 30%;     /* 가로 위치 (왼쪽에서부터) */
-  top: 40%;      /* 세로 위치 (위에서부터) */
-  width: 10%;    /* 크기 */
-}
-
-#bubble {
+/* ==========================================================
+   7. Intro (시작 화면들)
+   ========================================================== */
+.intro {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 170px;
-  z-index: 2147483647;
-  cursor: url('../images/cursor.png') 32 24, auto;
-  will-change: transform;
+  inset: 0;
+  z-index: 200;                 /* 기본 화면, .scene(100)보다 위 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro[hidden] { display: none; }
+
+/* 화면 1: 하얀 화면 */
+.intro--white {
+  background: #fff url("../images/background.png") center / cover no-repeat;
+  animation: introBoil 0.6s steps(1) infinite;   /* 0.6s = 세 장이 한 바퀴 도는 시간 */
+}
+@keyframes introBoil {
+  0%      { background-image: url("../images/background.png"); }
+  33.33%  { background-image: url("../images/background1.png"); }
+  66.66%  { background-image: url("../images/background2.png"); }
+}
+
+.intro__circle {
+  width: 15vh;
+  height: 15vh;
+  border-radius: 50%;
+  border: none;
+  background: #fff;
+}
+
+/* 화면 2: front 배경 */
+.intro--front {
+  background: #fff url("../images/front_background.png") center / cover no-repeat;
+}
+
+.intro__long {
+  width: calc(30 * var(--u));
+  padding: 1.5vh 0;
+  border-radius: 999px;
+  border: none;
+  background: #fff;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(2.5 * var(--u));
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* 화면 3: 지하철 배경 */
+.intro--subway {
+  background: #fff url("../images/subway_background.jpg") center / cover no-repeat;
+}
+
+.intro__boy {
+  height: 45vh;                 /* boy 크기: 이 숫자로 조절 */
+  width: auto;
+}
+
+/* 커서를 올리면 기본 화면과 같은 초록 드롭섀도우 */
+.intro__boy {
+  filter: none;
+  transition: filter 0.2s;
+}
+
+.intro__boy:hover {
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
+}
+
+/* yes 누르면 boy 3배 */
+.intro__boy.is-big {
+  transform: scale(3);
+}
+
+/* 커진 상태에서는 드롭섀도우 끄기 */
+.intro__boy.is-big:hover {
+  filter: none;
+}
+
+/* boy 클릭 후에는 드롭섀도우 끄기 */
+.intro__boy.is-clicked:hover {
+  filter: none;
+}
+
+/* ==========================================================
+   8. Vacant 화면 - 강아지 대화
+   ========================================================== */
+.vacant__dog {
+  position: absolute;
+  left: 60%;                    /* 가로 위치 */
+  top: 55%;                     /* 세로 위치 */
+  width: calc(8 * var(--u));    /* 크기 */
+  filter: none;
+  transition: filter 0.2s;
+}
+
+/* 클릭할 수 있을 때 강아지 빛나기 */
+.vacant__dog.is-glow {
+  cursor: pointer;
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
+}
+
+/* 고양이가 준 선물 (지금은 흰 상자, 나중에 '고마워' 이미지로) */
+.vacant__gift {
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  width: 45vh;                  /* 크기 */
+  height: auto;
+  z-index: 15;
+  transform: translate(-50%, -50%);
+}
+.vacant__gift[hidden] { display: none; }
+
+/* 큰 강아지 / 행복한 강아지 (화면 가운데) */
+.vacant__bigdog {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  height: 55vh;                 /* 크기 */
+  width: auto;
+}
+
+/* hidden일 때는 확실히 숨기기 (위의 img { display: block } 보다 우선) */
+.vacant__bigdog[hidden] { display: none; }
+
+/* 지하철 bigboy 크기·위치 (bigboy만 따로) */
+#intro-bigboy {
+  height: 80vh;                 /* 크기: 숫자 키우면 커지고, 줄이면 작아짐 */
+  left: 50%;                    /* 가로 위치: 0% = 왼쪽 끝, 50% = 가운데, 100% = 오른쪽 끝 */
+  top: 50%;                     /* 세로 위치: 0% = 맨 위, 50% = 가운데, 100% = 맨 아래 */
+}
+/* 박물관 큰 아저씨 크기·위치 (bigman만 따로) */
+#museum-bigman {
+  height: 90vh;                 /* 크기: 숫자 키우면 커지고, 줄이면 작아짐 */
+  left: 50%;                    /* 가로 위치: 0% = 왼쪽 끝, 50% = 가운데, 100% = 오른쪽 끝 */
+  top: 50%;                     /* 세로 위치: 0% = 맨 위, 50% = 가운데, 100% = 맨 아래 */
+}
+/* 어두워지는 막 */
+.vacant__dim {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.35);   /* 마지막 숫자가 어두운 정도 */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+.vacant__dim.is-on { opacity: 1; }
+
+/* 버섯집 큰 woman 크기·위치 (bigwoman만 따로) */
+#mushroom-bigwoman {
+  height: 70vh;                 /* 크기: 숫자 키우면 커지고, 줄이면 작아짐 */
+  left: 50%;                    /* 가로 위치: 0% = 왼쪽 끝, 50% = 가운데, 100% = 오른쪽 끝 */
+  top: 50%;                     /* 세로 위치: 0% = 맨 위, 50% = 가운데, 100% = 맨 아래 */
+}
+/* 대사창은 어두운 막보다 위 */
+.vacant__dialog { z-index: 20; }
+
+.vacant__text {
+  display: block;
+  min-height: 2.8em;            /* 대사 두 줄 높이만큼 자리 확보 */
+  font-family: var(--font-display);
+  font-size: calc(1.3 * var(--u));   /* 대사 글자 크기 (원래 1.6) */
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: normal;          /* 길면 다음 줄로 넘어가게 */
+  text-align: left;
+}
+
+/* yes / no 버튼 묶음 (화면 가운데, 위아래) */
+.vacant__choices {
+  position: fixed;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5vh;
+}
+
+.vacant__choices[hidden] { display: none; }
+
+.vacant__btn {
+  width: auto;                   /* 글자 길이에 맞춤 */
+  padding: 1.6vh calc(2 * var(--u)) 1.4vh;   /* 위 / 양옆 / 아래 */
+  border-radius: 999px;
+  border: none;
+  background: #fff;
+  font-family: var(--font-display);
+  font-size: calc(2 * var(--u));
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* 선택지 그림 버튼 (모든 페이지) */
+.choice-btn {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.choice-btn img {
+  display: block;
+  margin: 0 auto;               /* 가운데 정렬 */
+  height: 7vh;                  /* 선택지 그림 크기 (높이 기준, 가로는 비율대로) */
+  width: auto;
+}
+
+/* ==========================================================
+   9. Mushroom 화면 - woman 대화
+   ========================================================== */
+.mushroom__woman {
+  position: absolute;
+  left: 30%;                    /* 가로 위치 */
+  top: 30%;                     /* 세로 위치 */
+  width: calc(8 * var(--u));    /* 크기 */
+  filter: none;
+  transition: filter 0.2s;
+}
+
+/* 대사가 끝나면 호버 없이 켜지는 초록 드롭섀도우 */
+.mushroom__woman.is-glow {
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
+}
+
+/* 첫 화면: 텍스트 자체가 버튼 */
+.intro__title {
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(6 * var(--u));     /* 글씨 크기 */
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+  filter: none;
+  transition: filter 0.2s;
+}
+
+/* 첫 화면: 제목 + 버튼 묶음 (세로로 쌓기) */
+.intro__start {
+  display: flex;
+  flex-direction: column;       /* 제목 위, 버튼 아래로 세로 배치 */
+  align-items: center;
+  gap: 20vh;                     /* 제목과 버튼 사이 간격 */
+  transform: translateY(-5vh);  /* 전체를 살짝 위로 (숫자 키우면 더 위로) */
+}
+
+.intro__start .intro__title {
+  margin: 0;                    /* h1 기본 여백 없애기 */
+}
+
+/* 시작 화면 제목 그림 */
+.intro__title-img {
+  display: block;
+  width: 60vw;                  /* 제목 그림 가로 크기 (화면 폭의 60%) */
+  height: auto;
+}
+
+/* 플레이 / 끝내기 버튼 (세로로 나란히) */
+.intro__menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4vh;                   /* 두 버튼 사이 간격 */
+}
+
+/* 플레이 / 끝내기 그림 버튼 (intro 화면) */
+.intro__img-btn {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 0, 0, 0.3));   /* 회색 그림자 */
+}
+.intro__img-btn img {
+  display: block;
+  width: calc(16 * var(--u));    /* 버튼 그림 크기 */
+  height: auto;
+}
+
+/* ==========================================================
+   10. go outside 화면 - 이름 입력
+   ========================================================== */
+.front__top {
+  position: absolute;
+  top: 40%;                     /* 화면 세로 중앙 */
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4vh;                     /* line과 입력칸 사이 간격 */
+}
+
+.front__line {
+  position: relative;
+  width: calc(33.7 * var(--u)); /* 다른 화면 대사창과 같은 크기 */
+}
+
+.front__input {
+  width: calc(18 * var(--u));   /* 플레이 버튼과 같은 크기 */
+  padding: 1.6vh 0 1.4vh;        /* 위 / 아래 */
+  width: calc(36 * var(--u));   /* 예전의 두 배 */
+  border: none;
+  background: #fff;
+  font-family: var(--font-display);
+  font-size: calc(2 * var(--u));
+  line-height: 1;
+  text-align: center;
+  color: var(--ink);
+  outline: none;
+}
+
+/* 입력칸 안내 글자: 회색, 클릭하면 사라짐 */
+.front__input::placeholder {
+  color: #aaa;                  /* 회색 (숫자가 작을수록 진해짐) */
+}
+.front__input:focus::placeholder {
+  color: transparent;           /* 클릭해서 입력하려고 하면 안 보이게 */
+}
+
+.front__label {
+  font-family: var(--font-display);
+  font-size: calc(4 * var(--u) - 3px);   /* 글씨 크기 */
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* '이름을 입력해 주세요' 그림 */
+.front__label-img {
+  display: block;
+  width: 40vw;                  /* 그림 가로 크기 (화면 폭의 40%) */
+  height: auto;
+}
+
+/* go outside 글자를 하단 중앙으로 */
+.front__go {
+  position: absolute;
+  bottom: 8vh;                  /* 아래에서 얼마나 떨어질지 */
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* ==========================================================
+   11. Mountain 화면 - 커서 따라 둘러보기
+   ========================================================== */
+#scene-mountain { overflow: hidden; }
+
+/* 원본 그림은 숨기고, 캔버스에 사람 시점처럼 그려서 보여줌 */
+.mountain__bg { display: none; }
+
+.mountain__view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==========================================================
+   12. Cat 화면 - 스페이스바 누르면 bigcat 1.2배
+   ========================================================== */
+.cat__big.is-big {
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+/* 마지막 고양이 화면: 작은 고양이 (클릭하면 대화 시작) */
+.cat2__small {
+  position: absolute;
+  left: 45%;                    /* 가로 위치 */
+  top: 40%;                     /* 세로 위치 */
+  width: calc(6 * var(--u));    /* 크기 */
+  filter: none;
+  transition: filter 0.2s;
+}
+.cat2__small.is-glow {
+  cursor: pointer;
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
+}
+
+/* ==========================================================
+   13. 이동 중 까만 화면
+   ========================================================== */
+.travel {
+  position: fixed;
+  inset: 0;
+  z-index: 300;                 /* 시작 화면(200)보다 위 */
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 1s;       /* 사라질 때 걸리는 시간 */
+}
+
+.travel[hidden] { display: none; }
+
+.travel.is-fading { opacity: 0; }
+
+.travel__text {
+  font-family: var(--font-display);
+  font-size: calc(4 * var(--u) - 3px);   /* '이름을 입력해 주세요'와 같은 크기 */
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* ==========================================================
+   14. Museum 화면 - 아저씨 대화
+   ========================================================== */
+.museum__man {
+  position: absolute;
+  left: 60%;                    /* 가로 위치 (50%가 정중앙, 클수록 오른쪽) */
+  top: 55%;                     /* 세로 위치 */
+  transform: translate(-50%, -50%);
+  height: 20vh;                 /* 크기 */
+  filter: none;
+  transition: filter 0.2s;
+}
+
+/* 호버 안 해도 켜지는 초록 드롭섀도우 */
+.museum__man.is-glow {
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
+}
+
+/* 대사창보다 긴 문장은 칸 밖으로 안 넘치게 */
+.museum__text { overflow: hidden; }
+
+
+/* ==========================================================
+   15. Mountain 화면 - 가운데 클릭 영역
+   ========================================================== */
+.mountain__spot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 20vh;                  /* 클릭 영역 크기 */
+  height: 20vh;
+}
+
+/* 새: bird_fly 스프라이트 시트 (8칸) */
+.mountain__bird {
+  position: absolute;
+  left: 120%;                   /* 출발 가로 위치 (화면 오른쪽 바깥) */
+  top: 30%;                     /* 출발 세로 위치 (약간 위) */
+  transform: translate(-50%, -50%);
+  width: 20vh;                  /* 새 크기 */
+  height: 20vh;
+  background: url('../images/bird_fly.png') 0 0 / 800% 100% no-repeat;
+  filter: none;
+  transition: left 2.5s ease-out, top 2.5s ease-out, filter 0.2s;   /* 2.5s = 날아오는 시간 */
+}
+
+.mountain__bird[hidden] { display: none; }
+
+/* 날아와서 멈출 곳 (정중앙) */
+.mountain__bird.is-flying {
+  left: 50%;
+  top: 50%;
+}
+
+/* 클릭 가능할 때 초록 그림자 */
+.mountain__bird.is-glow {
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
+}
+
+/* 새가 왼쪽으로 날아가 사라짐 */
+.mountain__bird.is-leaving {
+  left: -20%;                   /* 화면 왼쪽 밖 */
+  top: 40%;
+  transition: left 2s ease-in, top 2s ease-in, filter 0.2s;   /* 2s = 날아가는 시간 */
+}
+
+/* 콩 */
+.mountain__pea {
+  position: absolute;
+  left: 50%;
+  top: 62%;                     /* 안착 위치 (중앙 약간 아래) */
+  transform: translate(-50%, -50%);
+  width: 36vh;                  /* 콩 크기 */
+  height: auto;
+  opacity: 1;
+  transition: left 1.5s cubic-bezier(0.2, 0.6, 0.4, 1),     /* 왼쪽으로는 먼저 빠르게 */
+              top 1.5s cubic-bezier(0.6, 0, 0.9, 0.5),      /* 아래로는 점점 빠르게 → 곡선 */
+              transform 1.5s ease-in,
+              opacity 0.35s ease-in 0.75s;                  /* 마지막에만 투명해지기 */
+}
+
+.mountain__pea[hidden] { display: none; }
+
+/* 위에서 묵직하게 떨어지고, 두 번 튕기기 (점점 낮게) */
+.mountain__pea.is-dropping {
+  animation: pea-drop 1.4s;     /* 1.4s = 떨어져서 안착까지 */
+}
+
+@keyframes pea-drop {
+  0%   { top: -15%; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }   /* 화면 위에서 점점 빨라지며 떨어짐 */
+  50%  { top: 62%;  animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }   /* 쿵 */
+  68%  { top: 52%;  animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }   /* 1번째 튕김 높이 */
+  84%  { top: 62%;  animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }   /* 통 */
+  93%  { top: 58%;  animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }   /* 2번째 튕김 높이 (더 낮게) */
+  100% { top: 62%; }                                                                /* 안착 */
+}
+
+/* 왼쪽 아래로 빨려 들어가기 */
+.mountain__pea.is-absorbed {
+  left: 6%;
+  top: 105%;                    /* 화면 아래 끝 */
+  transform: translate(-50%, -50%) scale(0.25);   /* 작아지면서 들어가기 */
+  opacity: 0;                   /* 끝에서 사라짐 */
+}
+
+
+/* ==========================================================
+   16. Mushroom 화면 - 메뉴판 / 버섯 두 배
+   ========================================================== */
+/* 메뉴판 (흰 정사각형) */
+.mushroom__menu {
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  height: 70vh;                 /* 메뉴판 크기 (세로 기준) */
+  aspect-ratio: 1438 / 2022;    /* menu_background 그림 비율 그대로 */
+  background: url("../images/menu_background.png") center / 100% 100% no-repeat;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mushroom__menu[hidden] { display: none; }
+
+/* 메뉴 선택지 3개 (세로, 같은 너비) */
+.mushroom__picks {
+  position: absolute;
+  left: 50%;                    /* 가로 위치: 0% = 메뉴판 왼쪽 끝, 100% = 오른쪽 끝 */
+  top: 46%;                     /* 세로 위치: 0% = 메뉴판 맨 위, 100% = 맨 아래 */
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;          /* 세 버튼 가운데 맞춤 */
+  gap: 11vh;                   /* 버튼 사이 간격 */
+}
+
+.mushroom__picks[hidden] { display: none; }
+.mushroom__picks.is-locked { pointer-events: none; }   /* 잠겨 있을 땐 클릭 안 됨 */
+
+/* 버섯 두 배 (흰 정사각형) */
+.mushroom__bonus {
+  position: fixed;
+  left: 50%;
+  top: 45%;
+  width: 60vh;                  /* 버섯 두 배 그림 크기 */
+  height: auto;
+  z-index: 15;
+  transform: translate(-50%, -50%);
+  animation: mushroom-drop 1.2s both;
+}
+
+.mushroom__bonus[hidden] { display: none; }
+
+/* 위에서 떨어져서 뽀잉뽀잉 튀다가 가운데 안착 */
+@keyframes mushroom-drop {
+  0%   { transform: translate(-50%, calc(-50% - 100vh)); animation-timing-function: ease-in; }
+  55%  { transform: translate(-50%, -50%);               animation-timing-function: ease-out; }
+  72%  { transform: translate(-50%, calc(-50% - 10vh));  animation-timing-function: ease-in; }
+  86%  { transform: translate(-50%, -50%);               animation-timing-function: ease-out; }
+  93%  { transform: translate(-50%, calc(-50% - 3vh));   animation-timing-function: ease-in; }
+  100% { transform: translate(-50%, -50%); }
+}
+
+/* 버섯 화면 대사는 길어서 대사창 안에서 줄바꿈 */
+.mushroom__text {
+  white-space: normal;
+  text-align: left;
+  line-height: 1.3;
+}
+
+/* 스페이스바 기다릴 때 대사 끝에 나오는 까만 아래 화살표 */
+.wait-arrow {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 0.4em;                        /* 글자와 화살표 사이 간격 */
+  border-left: 0.35em solid transparent;
+  border-right: 0.35em solid transparent;
+  border-top: 0.5em solid #000;              /* 화살표 높이·색 */
+  vertical-align: middle;
+}
+/* ==========================================================
+   진행 순서 표시 (거리 버튼 오른쪽)
+   ========================================================== */
+.route {
+  position: fixed;
+  top: 4.14vh;                                              /* 거리 버튼과 같은 높이 */
+  left: calc(2.25 * var(--u) + 6.5vh * 1830 / 1068 + 2vh);  /* 거리 버튼 오른쪽 + 2vh 띄우기 */
+  height: 6.5vh;
+  display: flex;
+  align-items: center;
+}
+
+/* grey / button 이미지 */
+.route__stop {
+  height: 6.5vh;               /* 거리 버튼과 같은 크기 */
+  width: auto;
+}
+
+/* 이미지 사이 선 */
+.route__line {
+  width: 2.5vh;                /* 선 길이 */
+  height: 0.35vh;              /* 선 굵기 */
+  background: #B3B3B3;         /* 아직 안 끝난 곳: 회색 */
+}
+.route__line.is-done {
+  background: #000000;         /* 끝낸 곳: 검정 */
+}
+/* ==========================================================
+   반추 텍스트 이미지 (화면 위에 퐁퐁 생기는 생각들)
+   ========================================================== */
+.thoughts {
+  position: fixed;
+  inset: 0;
+  z-index: 400;                 /* 장면·까만 화면(300)보다 위 */
+  pointer-events: none;         /* 빈 곳은 아래가 눌리게 */
+}
+
+.thought {
+  position: absolute;
+  pointer-events: auto;         /* 텍스트 이미지 위는 아래가 안 눌림 (가려짐) */
+  user-select: none;
+  animation: thoughtIn 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);   /* 퐁 하고 생기기 */
+}
+.thought.is-out {
+  animation: thoughtOut 0.35s ease-in forwards;              /* 퐁 하고 사라지기 */
+  pointer-events: none;
+}
+@keyframes thoughtIn {
+  0%   { transform: scale(0);   opacity: 0; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+@keyframes thoughtOut {
+  0%   { transform: scale(1);   opacity: 1; }
+  40%  { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(0);   opacity: 0; }
+}
+
+/* 가운데 입력창 */
+.thought-input {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 500;                 /* 텍스트 이미지보다 위 */
+  width: calc(36 * var(--u));   /* 이름 입력창과 같은 크기 */
+  padding: 1.6vh 0 1.4vh;
+  border: none;
+  background: #fff;
+  font-family: var(--font-display);
+  font-size: calc(2 * var(--u));
+  line-height: 1;
+  text-align: center;
+  color: var(--ink);
+  outline: none;
+  opacity: 0;                   /* 평소엔 안 보임 (글자 치면 보임) */
+  pointer-events: none;
+}
+.thought-input.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.thought-input.is-wrong {
+  animation: thoughtShake 0.3s;  /* 틀리면 흔들기 */
+}
+@keyframes thoughtShake {
+  0%, 100% { transform: translate(-50%, -50%); }
+  25%      { transform: translate(calc(-50% - 10px), -50%); }
+  75%      { transform: translate(calc(-50% + 10px), -50%); }
+}
+/* ==========================================================
+   방법 버튼 + 튜토리얼 화면
+   ========================================================== */
+/* 방법 버튼: 나가기 버튼 왼쪽 */
+.btn--how {
+  right: calc(2.68 * var(--u) + 6.5vh * 2668 / 1072 + 2vh);   /* 나가기 버튼 폭 + 2vh 띄우기 (거리–박물관 간격과 같게) */
+}
+
+/* 튜토리얼 화면 (배경은 intro--white처럼 세 장이 계속 바뀜) */
+/* 튜토리얼 화면: 화면 가운데 조금 작게 (위아래·양옆 7.5%씩 여백 → 화면의 85% 크기) */
+.tutorial {
+  z-index: 450;                 /* 텍스트 이미지(400)보다 위 */
+}
+
+.tutorial__content {
+  width: 70vw;                  /* 설명이 들어갈 칸 크기 */
+  max-height: 75vh;
+  overflow-y: auto;             /* 길어지면 안에서 스크롤 */
 }

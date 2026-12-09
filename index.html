@@ -3,15 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>street</title>
+  <title>오늘도 좋은 하루입니다</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
   <div class="stage">
     <main class="world" id="street">
+      <img class="sprite sprite--subway" src="images/subway.png" alt="지하철">
       <img class="sprite sprite--cat" src="images/cat.png" alt="고양이">
       <img class="sprite sprite--museum" src="images/museum.png" alt="박물관">
+      <img class="sprite sprite--vacant" src="images/vacant.png" alt="공터">
+      <img class="sprite sprite--mushroom" src="images/mushroom.png" alt="버섯">
+      <img class="sprite sprite--mountain" src="images/mountain.png" alt="산">
+      <img class="sprite sprite--cat2" src="images/cat.png" alt="고양이" hidden>
       <img class="sprite sprite--friend" src="images/friend.png" alt="친구">
     </main>
   </div>
@@ -20,129 +25,348 @@
     <nav aria-label="메뉴">
       <a class="btn btn--street" href="#street">
         <img class="btn__bg" src="images/street_button.png" alt="">
-        <span class="btn__label">street</span>
+        <span class="btn__label">거리</span>
+      </a>
+            <a class="btn btn--how" href="#how" id="btn-how">
+        <img class="btn__bg" src="images/how_button.png" alt="방법">
+        <span class="btn__label">방법</span>
       </a>
       <a class="btn btn--exit" href="#exit">
-        <img class="btn__bg" src="images/exit_button.png" alt="">
-        <span class="btn__label">exit</span>
+      <img class="btn__bg" src="images/out_button.png" alt="나가기">
+        <span class="btn__label">나가기</span>
       </a>
     </nav>
+        <!-- 진행 순서 표시 (거리 버튼 오른쪽) -->
+    <div class="route" id="route">
+      <img class="route__stop" id="route-museum" src="images/museum_grey.png" alt="박물관">
+      <span class="route__line" id="line-cat"></span>
+      <img class="route__stop" id="route-cat" src="images/cat_grey.png" alt="고양이">
+      <span class="route__line" id="line-mushroom"></span>
+      <img class="route__stop" id="route-mushroom" src="images/mushroom_grey.png" alt="버섯">
+      <span class="route__line" id="line-mountain"></span>
+      <img class="route__stop" id="route-mountain" src="images/mountain_grey.png" alt="산">
+      <span class="route__line" id="line-vacant"></span>
+      <img class="route__stop" id="route-vacant" src="images/vacant_grey.png" alt="공터">
+      <span class="route__line" id="line-cat2" hidden></span>
+      <img class="route__stop" id="route-cat2" src="images/cat2_grey.png" alt="고양이" hidden>
+    </div>
   </header>
-
-  <footer class="dialog">
-    <img class="dialog__line" src="images/line.png" alt="">
-    <img class="dialog__icon" src="images/friend_icon.png" alt="친구 얼굴">
-  </footer>
-
-  <script src="js/script.js"></script>
 
 <div class="scene" id="scene-museum" hidden>
   <img class="scene__bg" src="images/museum_background.jpg" alt="박물관 내부">
-    <img class="scene__item scene__item--vase" src="images/vase.png" alt="꽃병">
-    <img class="scene__item scene__item--man" src="images/man.png" alt="아저씨">
+
+  <!-- 아저씨 (대사 끝나면 빛나고, 클릭하면 대화 시작) -->
+  <img class="museum__man" id="museum-man" src="images/man.png" alt="아저씨">
+  <!-- 대사에 따라 나타나는 큰 아저씨 -->
+  <img class="vacant__bigdog" id="museum-bigman" src="images/bigman_happy.png" alt="" hidden>
+  <!-- 화면 어둡게 하는 막 -->
+  <div class="vacant__dim" id="museum-dim"></div>
+
+  <!-- 하단 대사창 -->
+  <div class="dialog vacant__dialog" id="museum-dialog" hidden>
+    <img class="dialog__line" src="images/line.png" alt="">
+    <div class="dialog__face"><img class="dialog__portrait" id="museum-portrait" src="images/friend_icon.png" alt=""></div>
+    <div class="dialog__body">
+      <span class="vacant__text museum__text" id="museum-text"><span id="museum-text-inner"></span></span>
+    </div>
+  </div>
+
+  <!-- 가운데 선택지 -->
+  <div class="vacant__choices" id="museum-choices" hidden>
+    <button class="choice-btn" id="museum-sit"><img src="images/sit_choice.png" alt="앉는다"></button>
+    <button class="choice-btn" id="museum-refuse"><img src="images/refuse_choice.png" alt="거절한다"></button>
+  </div>
+
   <nav aria-label="메뉴">
     <a class="btn btn--street btn--museum" href="#street">
       <img class="btn__bg" src="images/museum_button.png" alt="">
-            <span class="btn__label btn__label--museum">museum</span>
+            <span class="btn__label btn__label--museum">박물관</span>
     </a>
     <a class="btn btn--exit" href="#exit">
-      <img class="btn__bg" src="images/exit_button.png" alt="">
-      <span class="btn__label">exit</span>
+      <img class="btn__bg" src="images/out_button.png" alt="나가기">
+      <span class="btn__label">나가기</span>
     </a>
   </nav>
 </div>
 
 <div class="scene" id="scene-cat" hidden>
-  <img class="scene__bg" src="images/cat_background.jpg" alt="고양이 화면">
+  <img class="scene__bg" src="images/cat_background.png" alt="고양이 화면">
+    <!-- 가운데 큰 고양이 (처음엔 숨김, '뭘 봐?'에서 등장) -->
+  <img class="cat2__small" id="cat-small" src="images/cat.png" alt="고양이">
+  <img class="vacant__bigdog cat__big" id="cat-big" src="images/bigcat_hmm.png" alt="큰 고양이" hidden>
+
+  <!-- 화면 어둡게 하는 막 -->
+  <div class="vacant__dim" id="cat-dim"></div>
+
+  <!-- 하단 대사창 -->
+  <div class="dialog vacant__dialog" id="cat-dialog" hidden>
+    <img class="dialog__line" src="images/line.png" alt="">
+    <div class="dialog__face"><img class="dialog__portrait" id="cat-portrait" src="images/friend_icon.png" alt=""></div>
+    <div class="dialog__body">
+      <span class="vacant__text" id="cat-text"></span>
+    </div>
+  </div>
+
+  <!-- 가운데 선택지 -->
+  <div class="vacant__choices" id="cat-choices" hidden>
+    <button class="choice-btn" id="cat-pet"><img src="images/pat_choice.png" alt="쓰다듬는다"></button>
+    <button class="choice-btn" id="cat-nopet"><img src="images/nopat_choice.png" alt="쓰다듬지 않는다"></button>
+  </div>
+  
   <nav aria-label="메뉴">
     <a class="btn btn--street" href="#street">
-      <img class="btn__bg" src="images/street_button.png" alt="">
-      <span class="btn__label">cat</span>
+      <img class="btn__bg" src="images/cat_button.png" alt="고양이">
+      <span class="btn__label">고양이</span>
     </a>
     <a class="btn btn--exit" href="#exit">
-      <img class="btn__bg" src="images/exit_button.png" alt="">
-      <span class="btn__label">exit</span>
+      <img class="btn__bg" src="images/out_button.png" alt="나가기">
+      <span class="btn__label">나가기</span>
     </a>
   </nav>
 </div>
 
-<script>
-(function () {
-  var museum = document.querySelector(".sprite--museum");
-  var cat = document.querySelector(".sprite--cat");
-  var sceneMuseum = document.getElementById("scene-museum");
-  var sceneCat = document.getElementById("scene-cat");
-  var opened = null; // 지금 열려 있는 새 화면
+<div class="scene" id="scene-cat2" hidden>
+  <img class="scene__bg" src="images/cat_background.png" alt="고양이 화면">
+    <!-- 작은 고양이 (내 대사 끝나면 빛나고, 클릭하면 대화 시작) -->
+  <img class="cat2__small" id="cat2-small" src="images/cat.png" alt="고양이">
 
-  function openScene(scene) {
-    scene.hidden = false;
-    opened = scene;
-  }
+    <!-- 클릭 후 나타나는 큰 고양이 -->
+  <img class="vacant__bigdog" id="cat2-big" src="images/bigcat_hmm.png" alt="큰 고양이" hidden>
 
-  function closeScene() {
-    if (opened) opened.hidden = true;
-    opened = null;
-  }
+  <!-- 고양이 편지 -->
+  <img class="vacant__gift" id="cat2-letter" src="images/cat_letter.png" alt="고마워 편지" hidden>
 
-    var exitButtons = document.querySelectorAll(".scene .btn--exit");
-  exitButtons.forEach(function (btn) {
-    btn.addEventListener("click", function (e) {
-      e.preventDefault();
-      closeScene();
-    });
-  });
+  <!-- 하단 대사창 -->
+  <div class="dialog vacant__dialog" id="cat2-dialog" hidden>
+    <img class="dialog__line" src="images/line.png" alt="">
+    <div class="dialog__face"><img class="dialog__portrait" id="cat2-portrait" src="images/friend_icon.png" alt=""></div>
+    <div class="dialog__body">
+      <span class="vacant__text" id="cat2-text"></span>
+    </div>
+  </div>
 
-  document.addEventListener("keydown", function (e) {
-    if (e.code === "Escape") { closeScene(); return; }
-    if (e.code !== "Space") return;
-    if (opened) { e.preventDefault(); return; }
-    if (museum && museum.classList.contains("is-near")) {
-      e.preventDefault();
-      openScene(sceneMuseum);
-    } else if (cat && cat.classList.contains("is-near")) {
-      e.preventDefault();
-      openScene(sceneCat);
-    }
-  });
-})();
-</script>
+  <nav aria-label="메뉴">
+    <a class="btn btn--street" href="#street">
+      <img class="btn__bg" src="images/cat_button.png" alt="고양이">
+      <span class="btn__label">고양이</span>
+    </a>
+    <a class="btn btn--exit" href="#exit">
+      <img class="btn__bg" src="images/out_button.png" alt="나가기">
+      <span class="btn__label">나가기</span>
+    </a>
+  </nav>
+</div>
 
-<img id="bubble" src="images/bubble.png" alt="">
+<div class="scene" id="scene-subway" hidden>
+  <nav aria-label="메뉴">
+    <a class="btn btn--street" href="#street">
+      <img class="btn__bg" src="images/subway_button.png" alt="지하철">
+      <span class="btn__label">지하철</span>
+    </a>
+    <a class="btn btn--exit" href="#exit">
+      <img class="btn__bg" src="images/out_button.png" alt="나가기">
+      <span class="btn__label">나가기</span>
+    </a>
+  </nav>
+</div>
 
-<script>
-  (function () {
-    const bubble = document.getElementById('bubble');
-    let x = 0, y = 0;
-    let vx = 3, vy = 2; // 이동 속도
-    let running = true;
+<div class="scene" id="scene-vacant" hidden>
+  <img class="scene__bg" src="images/vacant_background.jpg" alt="공터 화면">
+    <!-- 작은 강아지 (내 대사 끝나면 빛나고, 클릭하면 대화 시작) -->
+  <img class="vacant__dog" id="vacant-dog" src="images/dog.png" alt="강아지">
 
-    function move() {
-      if (!running) return;
+  <!-- 클릭 후 나타나는 큰 강아지 (표정은 대사마다 바뀜) -->
+  <img class="vacant__bigdog" id="vacant-bigdog" src="images/bigdog_hmm.png" alt="큰 강아지" hidden>
 
-      const maxX = window.innerWidth - bubble.offsetWidth;
-      const maxY = window.innerHeight - bubble.offsetHeight;
+  <!-- 고양이가 준 선물 ('고마워' 그림) -->
+  <img class="vacant__gift" id="vacant-gift" src="images/cat_letter.png" alt="고마워 편지" hidden>
 
-      x += vx;
-      y += vy;
+  <!-- 화면 어둡게 하는 막 -->
+  <div class="vacant__dim" id="vacant-dim"></div>
 
-      if (x <= 0)    { x = 0;    vx = -vx; }
-      if (x >= maxX) { x = maxX; vx = -vx; }
-      if (y <= 0)    { y = 0;    vy = -vy; }
-      if (y >= maxY) { y = maxY; vy = -vy; }
+  <!-- 하단 대사창 -->
+  <div class="dialog vacant__dialog" id="vacant-dialog" hidden>
+    <img class="dialog__line" src="images/line.png" alt="">
+    <div class="dialog__face"><img class="dialog__portrait" id="vacant-portrait" src="images/friend_icon.png" alt=""></div>
+    <div class="dialog__body">
+      <span class="vacant__text" id="vacant-text"></span>
+    </div>
+  </div>
 
-      bubble.style.transform = `translate(${x}px, ${y}px)`;
-      requestAnimationFrame(move);
-    }
+  <!-- 가운데 선택지 -->
+  <div class="vacant__choices" id="vacant-choices" hidden>
+    <button class="choice-btn" id="vacant-yes"><img src="images/ido_choice.png" alt="있어!"></button>
+    <button class="choice-btn" id="vacant-no"><img src="images/idont_choice.png" alt="없어, 미안."></button>
+  </div>
 
-    bubble.addEventListener('click', function () {
-      running = false;
-      bubble.remove();
-    });
+  <nav aria-label="메뉴">
+    <a class="btn btn--street" href="#street">
+      <img class="btn__bg" src="images/vacant_button.png" alt="공터">
+      <span class="btn__label">공터</span>
+    </a>
+    <a class="btn btn--exit" href="#exit">
+      <img class="btn__bg" src="images/out_button.png" alt="나가기">
+      <span class="btn__label">나가기</span>
+    </a>
+  </nav>
+</div>
 
-    bubble.onload = move;
-    if (bubble.complete) move();
-  })();
-</script>
+<div class="scene" id="scene-mushroom" hidden>
+  <img class="scene__bg" src="images/mushroom_background.jpg" alt="버섯 화면">
+    <!-- 작은 woman (대사 끝나면 빛나고, 클릭하면 대화 시작) -->
+  <img class="mushroom__woman" id="mushroom-woman" src="images/woman.png" alt="여자">
 
+  <!-- 클릭 후 등장하는 bigwoman -->
+  <img class="vacant__bigdog" id="mushroom-bigwoman" src="images/bigwoman_hand.png" alt="" hidden>
+
+  <!-- 메뉴판 (지금은 흰 정사각형, 나중에 이미지로) + 메뉴 선택지 -->
+  <div class="mushroom__menu" id="mushroom-menu" hidden>
+    <div class="mushroom__picks" id="mushroom-picks" hidden>
+      <button class="choice-btn" id="pick-kalguksu"><img src="images/noodle_choice.png" alt="버섯 칼국수"></button>
+      <button class="choice-btn" id="pick-shabu"><img src="images/hotpot_choice.png" alt="버섯 샤브샤브"></button>
+      <button class="choice-btn" id="pick-jorim"><img src="images/dish_choice.png" alt="버섯 조림"></button>
+    </div>
+  </div>
+
+  <!-- 버섯 두 배 (지금은 흰 정사각형, 위에서 뽀잉 떨어짐) -->
+  <img class="mushroom__bonus" id="mushroom-bonus" src="images/bigmushroom.png" alt="버섯 두 배" hidden>
+
+  <!-- 하단 대사창 -->
+  <div class="dialog vacant__dialog" id="mushroom-dialog" hidden>
+    <img class="dialog__line" src="images/line.png" alt="">
+    <div class="dialog__face"><img class="dialog__portrait" id="mushroom-portrait" src="images/friend_icon.png" alt=""></div>
+    <div class="dialog__body">
+      <span class="vacant__text mushroom__text" id="mushroom-text"></span>
+    </div>
+  </div>
+  
+  <nav aria-label="메뉴">
+    <a class="btn btn--street" href="#street">
+      <img class="btn__bg" src="images/mushroom_button.png" alt="버섯집">
+      <span class="btn__label">버섯</span>
+    </a>
+    <a class="btn btn--exit" href="#exit">
+      <img class="btn__bg" src="images/out_button.png" alt="나가기">
+      <span class="btn__label">나가기</span>
+    </a>
+  </nav>
+</div>
+
+<div class="scene" id="scene-mountain" hidden>
+  <img class="scene__bg mountain__bg" id="mountain-bg" src="images/mountain_background.jpg" alt="산 화면">
+  <canvas class="mountain__view" id="mountain-view"></canvas>
+
+  <!-- 새 (오른쪽 위에서 날아와 가운데 멈춤, 빛나면 클릭) -->
+  <div class="mountain__bird" id="mountain-bird" hidden></div>
+
+  <!-- 콩 (위에서 떨어져 튕기고 안착 → 왼쪽 아래로 흡수) -->
+  <img class="mountain__pea" id="mountain-pea" src="images/pea.png" alt="콩" hidden>
+
+  <!-- 화면 어둡게 하는 막 -->
+  <div class="vacant__dim" id="mountain-dim"></div>
+
+  <!-- 하단 대사창 -->
+  <div class="dialog vacant__dialog" id="mountain-dialog" hidden>
+    <img class="dialog__line" src="images/line.png" alt="">
+    <div class="dialog__face"><img class="dialog__portrait" id="mountain-portrait" src="images/friend_icon.png" alt=""></div>
+    <div class="dialog__body">
+      <span class="vacant__text" id="mountain-text"></span>
+    </div>
+  </div>
+
+  <!-- 가운데 선택지 -->
+  <div class="vacant__choices" id="mountain-choices" hidden>
+    <button class="choice-btn" id="mountain-yes"><img src="images/yes_choice.png" alt="맞아"></button>
+    <button class="choice-btn" id="mountain-no"><img src="images/no_choice.png" alt="아닌데…"></button>
+  </div>
+  <nav aria-label="메뉴">
+    <a class="btn btn--street" href="#street">
+      <img class="btn__bg" src="images/mountain_button.png" alt="산">
+      <span class="btn__label">산</span>
+    </a>
+    <a class="btn btn--exit" href="#exit">
+      <img class="btn__bg" src="images/out_button.png" alt="나가기">
+      <span class="btn__label">나가기</span>
+    </a>
+  </nav>
+</div>
+
+<!-- ===== 시작 화면 1: 하얀 화면 + 제목 + 플레이/끝내기 버튼 ===== -->
+<div class="intro intro--white" id="screen-intro">
+  <div class="intro__start">
+    <img class="intro__title-img" src="images/title.png" alt="오늘도 좋은 하루입니다">
+    <div class="intro__menu">
+      <button class="intro__img-btn" id="btn-play"><img src="images/play_button.png" alt="플레이"></button>
+      <button class="intro__img-btn" id="btn-quit"><img src="images/finish_button.png" alt="끝내기"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 시작 화면 2: front 배경 + 이름 입력 + go outside ===== -->
+<div class="intro intro--front" id="screen-front" hidden>
+    <!-- 상단 중앙: 안내 문구 + line 모양 입력칸 -->
+  <div class="front__top">
+    <img class="front__label-img" src="images/type_name.png" alt="이름을 입력해 주세요">
+    <input class="front__input" id="name-input" type="text" maxlength="12"
+           autocomplete="off" spellcheck="false" aria-label="이름" placeholder="이름을 입력하세요">
+  </div>
+</div>
+
+<!-- ===== 시작 화면 3: 지하철 배경 + boy + 상단 버튼 2개 ===== -->
+<div class="intro intro--subway" id="screen-subway-intro" hidden>
+  <img class="intro__boy" id="intro-boy" src="images/boy.png" alt="소년">
+
+  <!-- 클릭 후 나타나는 bigboy -->
+  <img class="vacant__bigdog" id="intro-bigboy" src="images/bigboy.png" alt="" hidden>
+
+  <!-- 화면 어둡게 하는 막 -->
+  <div class="vacant__dim" id="intro-dim"></div>
+
+  <!-- 하단 대사창 -->
+  <div class="dialog vacant__dialog" id="intro-dialog" hidden>
+    <img class="dialog__line" src="images/line.png" alt="">
+    <div class="dialog__face"><img class="dialog__portrait" id="intro-portrait" src="images/friend_icon.png" alt=""></div>
+    <div class="dialog__body">
+      <span class="vacant__text" id="intro-text"></span>
+    </div>
+  </div>
+
+  <!-- 가운데 yes / no 버튼 -->
+  <div class="vacant__choices" id="intro-choices" hidden>
+    <button class="choice-btn" id="intro-yes"><img src="images/sit_choice.png" alt="앉는다"></button>
+    <button class="choice-btn" id="intro-no"><img src="images/refuse_choice.png" alt="거절한다"></button>
+  </div>
+
+  <nav aria-label="메뉴">
+    <a class="btn btn--street" href="#subway" id="btn-subway-label">
+      <img class="btn__bg" src="images/subway_button.png" alt="">
+      <span class="btn__label">지하철</span>
+    </a>
+    <a class="btn btn--exit" href="#street" id="btn-to-street">
+      <img class="btn__bg" src="images/street_button.png" alt="">
+      <span class="btn__label">거리</span>
+    </a>
+  </nav>
+</div>
+
+<!-- ===== 튜토리얼 화면 (거리의 방법 버튼) ===== -->
+<div class="intro intro--white tutorial" id="screen-tutorial" hidden>
+  <nav aria-label="메뉴">
+    <a class="btn btn--exit" href="#street" id="btn-tutorial-back">
+      <img class="btn__bg" src="images/out_button.png" alt="나가기">
+      <span class="btn__label">나가기</span>
+    </a>
+  </nav>
+  <!-- 여기에 게임 방법 설명 (텍스트·이미지) 넣을 예정 -->
+  <div class="tutorial__content" id="tutorial-content"></div>
+</div>
+
+<!-- ===== 이동할 때 나오는 까만 화면 ===== -->
+<div class="travel" id="travel" hidden>
+  <span class="travel__text" id="travel-text"></span>
+</div>
+
+  <script src="js/script.js"></script>
+  <script src="js/thoughts.js"></script>
 </body>
 </html>
