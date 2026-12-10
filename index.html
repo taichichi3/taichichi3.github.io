@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>오늘도 좋은 하루입니다</title>
+  <title>오늘도 좋은 하루!</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -90,7 +90,7 @@
 </div>
 
 <div class="scene" id="scene-cat" hidden>
-  <img class="scene__bg" src="images/cat_background.png" alt="고양이 화면">
+  <img class="scene__bg" src="images/cat_background.jpg" alt="고양이 화면">
     <!-- 가운데 큰 고양이 (처음엔 숨김, '뭘 봐?'에서 등장) -->
   <img class="cat2__small" id="cat-small" src="images/cat.png" alt="고양이">
   <img class="vacant__bigdog cat__big" id="cat-big" src="images/bigcat_hmm.png" alt="큰 고양이" hidden>
@@ -126,7 +126,7 @@
 </div>
 
 <div class="scene" id="scene-cat2" hidden>
-  <img class="scene__bg" src="images/cat_background.png" alt="고양이 화면">
+  <img class="scene__bg" src="images/cat_background.jpg" alt="고양이 화면">
     <!-- 작은 고양이 (내 대사 끝나면 빛나고, 클릭하면 대화 시작) -->
   <img class="cat2__small" id="cat2-small" src="images/cat.png" alt="고양이">
 
@@ -289,6 +289,9 @@
       <span class="btn__label">나가기</span>
     </a>
   </nav>
+
+  <!-- 산 화면 안내 글씨 (지하철 안내와 같은 모양) -->
+  <div class="subway-hint" id="mountain-hint">커서를 움직여 경치를 둘러보세요</div>
 </div>
 
 <!-- ===== 시작 화면 1: 하얀 화면 + 제목 + 플레이/끝내기 버튼 ===== -->
@@ -342,11 +345,17 @@
       <img class="btn__bg" src="images/subway_button.png" alt="">
       <span class="btn__label">지하철</span>
     </a>
+    <a class="btn btn--how btn--how-subway" href="#how" id="btn-how-subway">
+      <img class="btn__bg" src="images/how_button.png" alt="방법">
+      <span class="btn__label">방법</span>
+    </a>
     <a class="btn btn--exit" href="#street" id="btn-to-street">
       <img class="btn__bg" src="images/street_button.png" alt="">
       <span class="btn__label">거리</span>
     </a>
   </nav>
+  <!-- 방법이 두 번 반짝이면 뜨는 안내 글씨 -->
+  <div class="subway-hint" id="subway-hint">space bar를 눌러보세요</div>
 </div>
 
 <!-- ===== 튜토리얼 화면 (거리의 방법 버튼) ===== -->
@@ -357,25 +366,36 @@
       <span class="btn__label">나가기</span>
     </a>
   </nav>
-  <!-- 여기에 게임 방법 설명 (텍스트·이미지) 넣을 예정 -->
+  <!-- 게임 방법 설명 (글씨로) -->
   <div class="tutorial__content" id="tutorial-content">
-    <!-- 이미지 + 설명 이미지 (한 줄씩) -->
-    <div class="tutorial__rows">
-      <img class="tutorial__img" src="images/tutorial_1.png" alt="텍스트 터뜨리기">
-      <img class="tutorial__line" src="images/tutorial_1-1.png" alt="같은 텍스트를 타이핑해서 없애요.">
-
-      <img class="tutorial__img" src="images/tutorial_2.png" alt="타이핑 창 없애기">
-      <img class="tutorial__line tutorial__line--tall" src="images/tutorial_2-1.png" alt="아무것도 입력하지 않은 채로 enter key를 눌러요.">
-
-      <img class="tutorial__img" src="images/tutorial_3.png" alt="더 빨리 달리기">
-      <img class="tutorial__line tutorial__line--tall" src="images/tutorial_3-1.png" alt="shift key를 누르며 방향키를 눌러보세요.">
+    <!-- (1) 게임 소개: 흰 박스 + 검정 글씨, 한 줄씩 -->
+    <div class="tutorial__notes">
+      <p class="tut-white">오늘도 좋은 하루! 는 <span class="tutorial-name"></span> 짠 하루 일정을 끝까지 완수하는 게임입니다.</p>
+      <p class="tut-white">일정을 소화하는 내내 <span class="tutorial-name"></span> 생각하는 것들이 화면에 나타납니다.</p>
+      <p class="tut-white">그것들을 줄이기 위해서는 똑같은 텍스트를 타이핑해야 합니다.</p>
+      <p class="tut-white">즐거운 하루를 위해서 생각을 줄이고 일정을 끝마쳐보아요!</p>
+      <p class="tut-white">*이 게임은 space bar, 방향키, enter와 타자 치기 이 네 개의 수단으로만 기능합니다.</p>
     </div>
 
-    <!-- 아래 안내 문장 이미지들 -->
-    <div class="tutorial__notes">
-      <img class="tutorial__line" src="images/tutorial_4.png" alt="소리를 켜고 플레이 해보세요.">
-      <img class="tutorial__line" src="images/tutorial_5.png" alt="오늘의 스케줄을 끝까지 완수해보아요.">
-      <img class="tutorial__line tutorial__line--tall" src="images/tutorial_6.png" alt="npc들과의 대화를 즐겨보아요.">
+    <!-- (2) 조작법: 왼쪽 흰 박스(큰 글씨) | 오른쪽 검정 박스(흰 글씨) -->
+    <div class="tutorial__rows">
+      <p class="tut-white tut-big">더 빨리 달리기</p>
+      <p class="tut-black">shift + 방향키</p>
+
+      <p class="tut-white tut-big">선택하기</p>
+      <p class="tut-black">space bar</p>
+
+      <p class="tut-white tut-big">선택 바꾸기</p>
+      <p class="tut-black">방향키</p>
+
+      <p class="tut-white tut-big">기본 화면에서 선택하기</p>
+      <p class="tut-black">캐릭터를 방향키로 움직여 버튼이나 장소 가까이 간 후 space bar</p>
+
+      <p class="tut-white tut-big">타이핑 창 띄우기</p>
+      <p class="tut-black">enter</p>
+
+      <p class="tut-white tut-big">타이핑 후</p>
+      <p class="tut-black">enter</p>
     </div>
   </div>
 </div>

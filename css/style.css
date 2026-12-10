@@ -2,7 +2,7 @@
 *,
 *::before,
 *::after {
-  cursor: url('../images/cursor.png') 32 24, auto;
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><rect x='1.5' y='1.5' width='7' height='7' fill='white' stroke='black' stroke-width='1'/></svg>") 5 5, auto !important;   /* 아주 작은 네모 커서 (흰색 + 검정 테두리) */
 }
 
 /* ==========================================================
@@ -244,12 +244,12 @@ a { color: inherit; text-decoration: none; }
 }
 @keyframes readyBlink {
   0%, 100% {
-    filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(255, 255, 255, 0.95))
-            drop-shadow(0 0 calc(0.5 * var(--u)) rgba(255, 255, 255, 0.95));
+    filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+            drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
   }
   50% {
-    filter: drop-shadow(0 0 calc(0.1 * var(--u)) rgba(255, 255, 255, 0))
-            drop-shadow(0 0 calc(0.1 * var(--u)) rgba(255, 255, 255, 0));
+    filter: drop-shadow(0 0 calc(0.1 * var(--u)) rgba(0, 255, 149, 0))
+            drop-shadow(0 0 calc(0.1 * var(--u)) rgba(0, 255, 149, 0));
   }
 }
 
@@ -266,7 +266,6 @@ a { color: inherit; text-decoration: none; }
   align-items: center;
   gap: calc(1.5 * var(--u));     /* 캐릭터 박스와 글자 사이 간격 */
   padding: calc(1 * var(--u));   /* 흰 박스 안쪽 여백 */
-  border-radius: calc(0.8 * var(--u));
   background: #fff;              /* 흰 색 박스 */
 }
 
@@ -405,11 +404,6 @@ a { color: inherit; text-decoration: none; }
 .intro__boy {
   filter: none;
   transition: filter 0.2s;
-}
-
-.intro__boy:hover {
-  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
-          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
 }
 
 /* yes 누르면 boy 3배 */
@@ -1044,6 +1038,36 @@ a { color: inherit; text-decoration: none; }
 .btn--how {
   right: calc(2.68 * var(--u) + 6.5vh * 2668 / 1072 + 2vh);   /* 나가기 버튼 폭 + 2vh 띄우기 (거리–박물관 간격과 같게) */
 }
+/* 지하철 화면 방법 버튼: 거리 버튼 왼쪽 (거리 버튼 폭 + 2vh 띄우기) */
+.btn--how-subway {
+  right: calc(2.68 * var(--u) + 6.5vh * 1830 / 1072 + 2vh);
+}
+/* 지하철 화면 방법 버튼: 키보드로 선택되면 반짝반짝 (나가기 버튼과 같은 민트 깜빡임) */
+.btn--how-subway.is-selected {
+  animation: readyBlink 1.2s ease-in-out infinite;
+}
+/* 튜토리얼 나가기 버튼: 키보드로 선택되면 반짝반짝 (다른 나가기 버튼과 같은 민트 깜빡임) */
+#btn-tutorial-back.is-selected {
+  animation: readyBlink 1.2s ease-in-out infinite;
+}
+/* 지하철 화면 안내 글씨: 위쪽 가운데, 투명 글씨 + 흰 드롭섀도우 */
+.subway-hint {
+  position: fixed;
+  top: 4.2vh;                  /* 위쪽 버튼들과 같은 높이 */
+  height: 6.5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  font-family: var(--font-display);   /* 모나 폰트 */
+  font-size: calc(2.02 * var(--u));   /* 글씨 크기: 이 숫자로 조절 */
+  color: #000;                        /* 흰 글씨 */
+  white-space: nowrap;
+  pointer-events: none;         /* 클릭 막지 않게 */
+  opacity: 0;                   /* 처음엔 안 보임 */
+  transition: opacity 0.5s;     /* 스르륵 나타나기 */
+}
+.subway-hint.is-on { opacity: 1; }
 
 /* 튜토리얼 화면 (배경은 intro--white처럼 세 장이 계속 바뀜) */
 /* 튜토리얼 화면: 화면 가운데 조금 작게 (위아래·양옆 7.5%씩 여백 → 화면의 85% 크기) */
@@ -1052,43 +1076,69 @@ a { color: inherit; text-decoration: none; }
 }
 
 .tutorial__content {
-  width: 70vw;                  /* 설명이 들어갈 칸 크기 */
-  max-height: 75vh;
-  overflow-y: auto;             /* 길어지면 안에서 스크롤 */
-  text-align: left;             /* 전부 왼쪽 정렬 */
+  width: 80vw;                  /* 설명이 들어갈 칸 크기 */
+  text-align: left;             /* 전부 왼쪽 정렬 (스크롤 없이 한 화면에) */
 }
 
-/* 이미지 | 설명 두 칸으로 한 줄씩 */
-.tutorial__rows {
-  display: grid;
-  grid-template-columns: auto 1fr;   /* 왼쪽: 이미지, 오른쪽: 설명 */
-  align-items: center;               /* 이미지와 글자 세로 가운데 맞추기 */
-  column-gap: 3vh;                   /* 이미지와 글자 사이 간격 */
-  row-gap: 2.5vh;                    /* 줄 사이 간격 */
+/* 글씨 박스 공통: 모나 폰트, 두꺼운 느낌 */
+.tut-white,
+.tut-black {
+  margin: 0;
+  width: fit-content;           /* 박스는 글자 길이만큼만 */
+  justify-self: start;
+  padding: 0.25em 0.4em 0.15em; /* 박스 안쪽 여백 */
+  font-family: var(--font-display);
+  font-size: 2.6vh;             /* 글씨 크기 */
+  line-height: 1.25;
+  -webkit-text-stroke: 0.05em currentColor;   /* 글씨 두껍게 (숫자 키우면 더 두꺼워짐) */
 }
+.tut-white { background: #fff; color: #000; }   /* 흰 박스 + 검정 글씨 */
+.tut-black { background: #000; color: #fff; }   /* 검정 박스 + 흰 글씨 */
+.tut-big   { font-size: 3.6vh; }                /* 조작법 왼쪽 큰 글씨 */
 
-/* tutorial_1~3 이미지 */
-.tutorial__img {
-  height: 6.5vh;                /* 거리 버튼과 같은 높이 (가로는 비율대로) */
-  width: auto;
-}
-
-/* 설명 글자 이미지 (tutorial_1-1 ~ 3-1, 4 ~ 6) */
-.tutorial__line {
-  height: 4vh;                  /* 글자 이미지 높이 (가로는 비율대로) */
-  width: auto;
-  justify-self: start;          /* 왼쪽 정렬 */
-}
-/* 세로가 조금 더 긴 그림(1138px)은 글자 크기가 똑같아 보이게 살짝 키움 */
-.tutorial__line--tall {
-  height: calc(4vh * 1138 / 1068);
-}
-
-/* 아래 안내 문장들: 위 표와 간격 두기 */
+/* (1) 게임 소개 문장들: 한 줄씩 */
 .tutorial__notes {
-  margin-top: 6vh;              /* 위 이미지 줄들과의 간격 */
   display: flex;
   flex-direction: column;
-  align-items: flex-start;      /* 왼쪽 정렬 (이미지가 늘어나지 않게) */
-  gap: 1.2vh;                   /* 줄 사이 간격 */
+  align-items: flex-start;      /* 왼쪽 정렬 */
+  gap: 1vh;                     /* 줄 사이 간격 */
 }
+
+/* (2) 조작법: 왼쪽 | 오른쪽 두 칸으로 한 줄씩 */
+.tutorial__rows {
+  margin-top: 10vh;             /* (1)과 (2) 사이 간격 */
+  display: grid;
+  grid-template-columns: auto 1fr;   /* 왼쪽: 큰 글씨, 오른쪽: 설명 */
+  align-items: center;               /* 세로 가운데 맞추기 */
+  column-gap: 3vh;                   /* 두 칸 사이 간격 */
+  row-gap: 1.5vh;                    /* 줄 사이 간격 */
+}
+
+/* 키보드로 선택된 버튼 (방향키로 이동, 스페이스바로 선택) */
+.choice-btn.is-selected,
+.intro__img-btn.is-selected,
+.intro__boy.is-selected {
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
+}
+
+/* ==========================================================
+   키보드 선택 표시 (클릭 없이 스페이스바로만 고르기)
+   ========================================================== */
+/* 선택된 버튼(방법·나가기 등)과 선택된 대화창: 초록 드롭섀도우 */
+.btn.is-selected,
+.dialog.is-selected .dialog__portrait {   /* 대화창은 창 전체 대신 안의 아이콘에만 */
+  filter: drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95))
+          drop-shadow(0 0 calc(0.5 * var(--u)) rgba(0, 255, 149, 0.95));
+}
+
+/* 장소 안 NPC(강아지·아저씨·고양이·woman·새): 선택됐을 때만 초록 드롭섀도우 */
+.scene .is-glow:not(.is-selected) {
+  filter: none;
+}
+
+/* 게임 끝 까만 화면: 텍스트 이미지(400)·입력창(500)보다 위 */
+.travel.is-ending { z-index: 700; }
+
+/* 산 화면 안내 글씨: 까만색 (지하철 안내는 흰색 그대로) */
+#mountain-hint { color: #000; }

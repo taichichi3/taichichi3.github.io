@@ -217,7 +217,7 @@ var IMAGES = {
   }
 
   // ── 하나 생성 ──
-  function spawn(force) {
+  function spawn(force, px, py) {   // px, py: 이 점을 덮도록 놓기 (없으면 알아서 빈 곳에)
     if (!pool || !pool.length) return;
     var grid = coveredGrid();
     if (!force && coverage(grid) >= cap) return;
@@ -240,6 +240,7 @@ var IMAGES = {
       if (score > bestScore) { bestScore = score; best = { x: x, y: y }; }
     }
 
+    if (px !== undefined) best = { x: Math.min(Math.max(px - w / 2, 0), vw - w), y: Math.min(Math.max(py - h / 2, 0), vh - h) };   // 자리를 정해준 경우 그 점을 덮게
     var img = document.createElement('img');
     img.className = 'thought';
     img.src = 'images/thoughts/' + info[0];
@@ -258,6 +259,32 @@ var IMAGES = {
     var a = filling ? FILL_GAP_MIN : GAP_MIN, b = filling ? FILL_GAP_MAX : GAP_MAX;
     timer = setTimeout(function () { spawn(false); schedule(); }, a + Math.random() * (b - a));
   }
+
+  // ── 게임 끝: 화면을 100%까지 빠르게 채우기 ──
+  var END_GAP = 80;          // 끝날 때 텍스트 생기는 간격 (ms, 작을수록 빨리 채워짐)
+  var endTimer = null;
+
+  // 시작 대사에서: 100%까지 빠르게 채우기 시작
+  window.startEndFill = function () {
+    raiseCap(1, true);
+    clearInterval(endTimer);
+    endTimer = setInterval(function () { spawn(false); }, END_GAP);
+  };
+
+  // 고마워 대사에서: 남은 빈칸 즉시 채우고 → ms 동안 위에 더 쌓다가 → done 실행
+  window.finishEndFill = function (ms, done) {
+    window.gameEnding = true;                // 이때부터 모든 키 막기
+    if (isOpen) closeInput();                // 타이핑 창 열려 있으면 닫기
+    clearInterval(endTimer);
+    var grid = coveredGrid();
+    for (var k = 0; k < grid.length; k++) {  // 아직 안 가려진 칸마다 하나씩 덮기 → 100%
+      if (grid[k]) continue;
+      spawn(true, (k % GX + 0.5) * innerWidth / GX, (Math.floor(k / GX) + 0.5) * innerHeight / GY);
+      grid = coveredGrid();
+    }
+    endTimer = setInterval(function () { spawn(true); }, END_GAP);   // 100% 위로 계속 쌓기
+    setTimeout(function () { clearInterval(endTimer); if (done) done(); }, ms);
+  };
 
   // ── 지우기 ──
   function norm(s) { return s.replace(/[\s.…,!?~]/g, ''); }
@@ -287,7 +314,7 @@ var IMAGES = {
     keepFocus();
   }
   function keepFocus() {
-    if (!pool || input.hidden) return;
+    if (!pool || input.hidden || !isOpen) return;     // 타이핑 창이 열려 있을 때만 포커스
     var a = document.activeElement;
     if (a && a !== input && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;   // 다른 입력칸 쓰는 중이면 그대로
     input.focus({ preventScroll: true });
@@ -301,6 +328,7 @@ var IMAGES = {
     isOpen = false;
     input.classList.remove('is-open', 'is-wrong');
     input.value = '';
+    input.blur();                                    // 닫히면 포커스 빼기 (WASD 눌러도 글자 안 들어가게)
   }
   function submit() {
     if (!input.value.trim()) { closeInput(); return; }   // 아무것도 안 쳤으면 입력창 닫기
@@ -337,11 +365,11 @@ var IMAGES = {
       if (e.target === input) e.preventDefault();              // 숨은 입력창에 글자로 안 들어가게
       return;
     }
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    var typing = e.key.length === 1 || e.key === 'Process' || e.keyCode === 229;
-    if (!typing) return;
+    if (e.key !== 'Enter') return;                             // 타이핑 창은 Enter로만 열기 (다른 글자는 무시)
+    e.preventDefault();
     e.stopImmediatePropagation();
-    if (e.target !== input) keepFocus();                       // 혹시 포커스가 빠져 있었으면 다시
+    openInput();
+    input.focus({ preventScroll: true });                      // 열리면 바로 입력할 수 있게                      // 혹시 포커스가 빠져 있었으면 다시
     openInput();
   }, true);
 
@@ -349,7 +377,7 @@ var IMAGES = {
   function sceneOf(id) { return document.getElementById(id); }
   function onShow(el, fn) {
     if (!el) return;
-    new MutationObserver(function () { if (!el.hidden) fn(); })
+    new MutationObserver(function () { if (!el.hidden && el.dataset.paused !== 'yes') fn(); })   // 대화 도중 나갔다 다시 들어온 거면 그대로
       .observe(el, { attributes: true, attributeFilter: ['hidden'] });
   }
   function onClick(id, fn) {
@@ -382,8 +410,7 @@ var IMAGES = {
   onClick('mountain-yes',  function () { branch.mountain = 'yes'; raiseCap(0.6); });   // 산 선택지부터 60%까지
   onClick('mountain-no',   function () { branch.mountain = 'no';  raiseCap(0.6); });
   onClick('vacant-yes',    function () { branch.vacant = 'yes'; });
-  onClick('vacant-no',     function () { branch.vacant = 'no'; raiseCap(0.9, true); });  // 90%까지, 지워도 다시 생김
-  onShow(document.getElementById('cat2-letter'), function () { raiseCap(0.9, true); }); // 편지 등장 이후 90%
+  onClick('vacant-no',     function () { branch.vacant = 'no'; });   // 100% 채우기는 대사에서 시작 (startEndFill)
 
   // 대화가 끝나면 (나가기 버튼 켜질 때): 대화 후
   var origUnlock = window.unlockExit;

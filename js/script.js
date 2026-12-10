@@ -1,3 +1,186 @@
+// ── 게임 끝: 까만 화면 + 문구 → 5초 뒤 첫 화면 ──
+window.gameEnding = false;
+window.addEventListener('keydown', function (e) {
+  if (!window.gameEnding) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();          // 끝나는 중엔 모든 키(스페이스바·방향키·타이핑) 막기
+}, true);
+window.gameOver = function () {
+  var travel = document.getElementById('travel');
+  travel.classList.remove('is-fading');
+  travel.classList.add('is-ending');     // 텍스트 이미지보다 위에 덮기
+  document.getElementById('travel-text').textContent = '오늘 일정을 완수하지 못했어...';
+  travel.hidden = false;
+  setTimeout(function () { location.reload(); }, 8000);   // 8초 뒤 첫 화면 (게임 전체 처음부터)
+};
+// ── 마우스 클릭 막기 (모든 선택은 키보드 스페이스바로만) ──
+window.addEventListener('click', function (e) {
+  if (!e.isTrusted) return;            // 스페이스바로 코드가 대신 누른 클릭은 통과
+  e.preventDefault();
+  e.stopImmediatePropagation();        // 마우스로 직접 누른 클릭은 전부 무시
+}, true);
+window.addEventListener('mousedown', function (e) {
+  e.preventDefault();                  // 클릭으로 입력칸 포커스가 빠지는 것도 막기
+}, true);
+
+// ── 키보드로 버튼 고르기 (방향키로 이동, 스페이스바로 선택) ──
+(function () {
+  var DELAY = 300;     // 버튼이 나타난 뒤 이 시간(ms) 동안은 스페이스바 무시 (대사 넘기다 연타로 잘못 고르는 것 방지)
+  var list = [];       // 지금 고를 수 있는 버튼들
+  var index = 0;       // 지금 선택된 버튼 번호 (0 = 첫 번째, -1 = 아무것도 선택 안 함 → 스페이스바로 대사 넘기기)
+  var canNone = false; // '아무것도 선택 안 함' 칸이 있는지 (장소 안에서 대사 중일 때)
+  var shownAt = 0;     // 버튼들이 나타난 시각
+  var hudMode = false; // 거리 화면 위쪽 버튼(방법 / 나가기)을 고르는 중인지
+  var fromIntro = false; // 시작 화면들을 지나 거리로 오는 중인지
+
+  // 화면에 실제로 보이는지
+  function visible(el) {
+    return el && el.getClientRects().length > 0;
+  }
+  function pick(selector) {
+    return Array.prototype.filter.call(document.querySelectorAll(selector), visible);
+  }
+
+  // 지금 거리 화면인지 (장소·시작 화면·튜토리얼·까만 화면이 하나도 안 떠 있음)
+  function onStreet() {
+    return !document.querySelector('.scene:not([hidden]), .intro:not([hidden])') &&
+           document.getElementById('travel').hidden;
+  }
+
+  // friend가 맵 맨 위에 닿아 있는지
+  function atTop() {
+    var f = document.querySelector('.sprite--friend').getBoundingClientRect();
+    var w = document.querySelector('.world').getBoundingClientRect();
+    return f.top - w.top < f.height * 0.5;   // 머리가 맨 위 근처면 OK (멈추면 그림 크기가 바뀌어서 살짝 여유)
+  }
+
+  // friend가 이 버튼에 겹쳐 있는지 (friend가 버튼에 '호버'한 상태)
+  function touchingFriend(el) {
+    var f = document.querySelector('.sprite--friend').getBoundingClientRect();
+    var b = el.getBoundingClientRect();
+    return f.left < b.right && f.right > b.left && f.top < b.bottom && f.bottom > b.top;
+  }
+
+  // 지금 화면에서 고를 수 있는 버튼 찾기
+  function findButtons() {
+    if (!document.getElementById('screen-tutorial').hidden) return pick('#btn-tutorial-back');        // 튜토리얼: 나가기
+    if (!document.getElementById('screen-intro').hidden) return pick('#screen-intro .intro__img-btn'); // 첫 화면: 플레이 / 끝내기
+    if (onStreet()) return hudMode ? pick('.hud #btn-how, .hud .btn--exit') : pick('.hud #btn-how, .hud .btn--exit').filter(touchingFriend);   // 거리: friend가 겹친 버튼만
+
+    // 선택지 (메뉴판은 잠겨 있을 땐 빼기)
+    var items = pick('.vacant__choices:not([hidden]) .choice-btn, .mushroom__picks:not([hidden]):not(.is-locked) .choice-btn');
+
+    // 선택지가 없으면 빛나는 NPC (지하철 boy는 클릭 전까지)
+    if (!items.length) {
+      items = pick('.scene .is-glow');
+      var boy = document.getElementById('intro-boy');
+      if (visible(boy) && !boy.classList.contains('is-clicked')) items = items.concat(pick('#btn-how-subway'), [boy]);   // 지하철: 방법 버튼 먼저, 그다음 boy
+    }
+
+    // 장소 안 나가기 버튼 / 지하철 거리 버튼이 대화 끝나서 켜졌는지
+    var exit = pick('.scene .btn--exit')[0];
+    var ready = exit ? exit.classList.contains('is-ready') : pick('#btn-to-street.is-ready').length > 0;
+
+    // 고를 게 없고 대화 중이면 → 대화창 (스페이스바로 대사 넘기기)
+    if (!items.length && !ready) items = pick('.vacant__dialog:not([hidden])');
+
+    // 장소 안이면 나가기 버튼은 언제든 고를 수 있게 맨 뒤에 추가 (대화창에서 ↑ 누르면 나가기)
+    if (exit) return items.concat([exit]);
+
+    if (items.length) return items;
+    return pick('#btn-to-street.is-ready');                           // 지하철 화면: 대화 끝나고 빛나는 거리 버튼                        // 지하철 화면: 대화 끝나고 빛나는 거리 버튼
+  }
+
+  function isTalking(l) {   // 장소 안에서 대사 중 (고를 건 나가기 버튼뿐이고, 아직 대화가 안 끝남)
+    return l.length === 1 && l[0].closest('.scene') && l[0].classList.contains('btn--exit') && !l[0].classList.contains('is-ready');
+  }
+
+  function mark() {
+    list.forEach(function (el, i) { el.classList.toggle('is-selected', i === index); });
+  }
+
+  // 매 프레임: 고를 버튼이 바뀌었으면 처음부터 다시, 선택된 버튼에 표시
+  function update() {
+    // 시작 화면들을 지나 거리에 처음 들어서면 → 방법 버튼부터 선택
+    if (document.querySelector('#screen-intro:not([hidden]), #screen-front:not([hidden]), #screen-subway-intro:not([hidden])')) fromIntro = true;
+    else if (fromIntro && onStreet()) { fromIntro = false; hudMode = false; }   // 거리에 처음 들어서면 바로 걷기
+    if (!document.getElementById('screen-tutorial').hidden) hudMode = false;   // 튜토리얼 열면 닫은 뒤엔 바로 걷기
+
+    var now = findButtons();
+    var same = now.length === list.length && now.every(function (el, i) { return el === list[i]; });
+    if (!same) {
+      list.forEach(function (el) { el.classList.remove('is-selected'); });
+      list = now;
+      canNone = isTalking(list);
+      index = canNone ? -1 : 0;                                       // 대사 중엔 아무것도 선택 안 한 상태로 시작
+      shownAt = performance.now();
+    } else if (canNone && !isTalking(list)) {                         // 대화가 끝나서 나가기 버튼이 빛나기 시작하면
+      canNone = false;
+      index = 0;                                                      // 나가기 버튼 자동 선택
+      shownAt = performance.now();
+    }
+    mark();
+    requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.target && e.target.id === 'name-input') return;            // 이름 입력 중엔 건드리지 않기
+    if (document.querySelector('.thought-input.is-open')) return;    // 타이핑 중엔 건드리지 않기
+    if (!document.getElementById('travel').hidden) return;          // 까만 화면 중엔 무시
+
+    // 거리: 맵 맨 위에서 ↑ 한 번 더 누르면 위쪽 버튼(방법)으로
+    if (onStreet() && !hudMode) {
+        if (e.code === 'Space' && list.length) {                       // friend가 방법/나가기에 겹쳐 있으면 → 그 버튼 누르기
+        e.preventDefault();
+        e.stopImmediatePropagation();                                // 장소 들어가기 등 다른 스페이스바 동작은 막기
+        if (!e.repeat) list[index].click();
+        return;
+      }
+      return;                                                        // 그 외엔 원래대로 (걷기, 장소 들어가기)
+    }
+
+    // 거리 위쪽 버튼 고르는 중: ↓ = 다시 걷기, ↑ = 아무것도 안 함, ←→ = 방법 / 나가기
+    if (onStreet() && hudMode) {
+      if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (e.code === 'ArrowDown') hudMode = false;
+        return;
+      }
+    }
+
+    if (!list.length) return;                                        // 고를 버튼 없으면 원래대로
+
+    // 방향키: 위·왼쪽 = 이전, 아래·오른쪽 = 다음 (끝에서 누르면 반대쪽 끝으로)
+    var move = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.code];
+    var slots = list.length + (canNone ? 1 : 0);                     // 고를 수 있는 칸 수 ('선택 안 함' 포함)
+    if (move && slots > 1) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var pos = index + (canNone ? 1 : 0);
+      pos = (pos + move + slots) % slots;
+      index = pos - (canNone ? 1 : 0);
+      mark();                                                        // 표시 바로 옮기기
+      return;
+    }
+
+    // 스페이스바: 선택된 버튼 누르기
+    if (e.code !== 'Space') return;
+    if (index === -1) return;                                        // 아무것도 선택 안 했으면 원래대로
+    if (list[index].classList.contains('dialog')) return;            // 대화창이 선택돼 있으면 원래대로 (대사 넘기기)                               // 아무것도 선택 안 했으면 원래대로 (대사 넘기기)
+    e.preventDefault();
+    e.stopImmediatePropagation();                                    // 대사 넘기기 등 다른 스페이스바 동작은 막기
+    if (e.repeat || performance.now() - shownAt < DELAY) return;
+    var target = list[index];
+    if (hudMode) hudMode = false;                                    // 위쪽 버튼 누르면 고르기 끝
+    target.click();
+    if (target.id === 'btn-play') {                                  // 플레이 누르면 바로 이름 입력할 수 있게
+      setTimeout(function () { document.getElementById('name-input').focus(); }, 0);
+    }
+  }, true);
+})();
+
 // ── 대사 끝 화살표 (스페이스바 기다릴 때) ──
 function addArrow(el) {
   if (el.querySelector('.wait-arrow')) return;   // 이미 있으면 또 안 붙이기
@@ -7,7 +190,7 @@ function addArrow(el) {
 }
 // 스페이스바 누르면 화살표 지우기
 window.addEventListener('keydown', function (e) {
-  if (e.code !== 'Space' || e.repeat) return;
+  if (e.code !== 'Space' || e.repeat || !document.getElementById('screen-tutorial').hidden) return;
   if (document.querySelector('.thought-input.is-open')) return;   // 타이핑 중이면 세모 그대로 두기
   document.querySelectorAll('.wait-arrow').forEach(function (a) { a.remove(); });
 }, true);
@@ -46,7 +229,7 @@ function checkNear() {
   const keys = { ArrowLeft: false, ArrowRight: false, ArrowUp: false, ArrowDown: false, Shift: false };
   const SPEED = 10;          // 초당 이동 거리 (배경 1장 폭의 30%)
   const RUN = 1.8;           // Shift 누를 때 속도 배율 (1.8배)
-  const EDGE = 100;          // 화면 가장자리에서 이만큼(px) 가까워지면 화면이 따라감
+  const EDGE = 10;          // 화면 가장자리에서 이만큼(px) 가까워지면 화면이 따라감
   let x = 0;                 // 시작 위치 기준 이동량(px)
   let y = 0;
   let last = performance.now();
@@ -253,13 +436,13 @@ updateDepth();   // friend 앞뒤 순서 정하기
   // 들어갈 수 있는지: 순서에 없는 곳은 항상 OK / 순서에 있으면 끝낸 곳 + 지금 차례만 OK
   function canEnter(sceneId) {
     var i = orderIndex('scene', sceneId);
-    return i === -1 || i <= step;
+    return i === -1 || i === step;   // 지금 차례인 곳만 OK (끝낸 곳은 이번 판에선 다시 못 들어감)
   }
 
   // 아직 차례가 아닌 곳인지 (기본 화면에서 초록 빛 안 나게)
   window.isLockedSprite = function (el) {
     var i = orderIndex('sprite', el);
-    return i !== -1 && i > step;
+    return i !== -1 && i !== step;   // 차례 아닌 곳(아직 안 된 곳 + 이미 끝낸 곳)은 반응 안 함
   };
 
   // 지금 차례인 곳 대화를 끝내고 나오면: grey → button 이미지, 앞의 선은 검정
@@ -293,16 +476,17 @@ updateDepth();   // friend 앞뒤 순서 정하기
   };
 
   function closeScene() {
-    if (opened && !canExit()) return;                    // 대화 안 끝났으면 못 나감
-    if (opened) {
-      completeStep(opened.id);                                          // 대화 끝내고 나오면 진행 표시 바꾸기
-      opened.querySelector('.btn--exit').classList.remove('is-ready');   // 다음에 들어오면 다시 잠금
-      opened.hidden = true;
-    }
+    if (!opened) return;
+    if (!document.getElementById('travel').hidden) return;          // 까만 화면 중엔 못 나감
+    var exitBtn = opened.querySelector('.btn--exit');
+    var talking = TALK_SCENES.indexOf(opened.id) !== -1 && !exitBtn.classList.contains('is-ready');   // 대화가 아직 안 끝났는지
+    if (!talking) completeStep(opened.id);                          // 대화를 끝내고 나와야 진행 표시 바뀜
+    opened.dataset.paused = talking ? 'yes' : '';                   // 대화 도중에 나가면 '멈춤' 표시 → 다시 들어오면 이어서
+    exitBtn.classList.remove('is-ready');                           // 다음에 들어오면 다시 잠금
+    opened.hidden = true;
     opened = null;
     if (window.restoreFriend) window.restoreFriend();   // 들어갔던 위치로 되돌리기
   }
-
   var exitButtons = document.querySelectorAll(".scene .btn--exit");
   exitButtons.forEach(function (btn) {
     btn.addEventListener("click", function (e) {
@@ -428,7 +612,7 @@ updateDepth();   // friend 앞뒤 순서 정하기
   // 시작 화면이 떠 있는 동안엔 뒤에 있는 기본 화면이 키보드에 반응하지 않게 막기
   window.addEventListener('keydown', function (e) {
     var anyOpen = screens.some(function (s) { return !s.hidden; });
-    if (anyOpen && !(e.code === 'Space' && !subwayIntro.hidden)) e.stopImmediatePropagation();   // 지하철 화면 스페이스바는 boy 대화로 보내기
+    if (anyOpen && !(e.code === 'Space' && !subwayIntro.hidden) && document.getElementById('screen-tutorial').hidden) e.stopImmediatePropagation();   // 지하철 화면 스페이스바는 boy 대화로 보내기 (튜토리얼 중엔 튜토리얼로)
   }, true);
 })();
 
@@ -508,12 +692,12 @@ updateDepth();   // friend 앞뒤 순서 정하기
   ];
 
   var NO = [
-    { t: '아... 그럼 어쩔 수 없지.', go: 'auto' },
+    { t: '아... 그럼 어쩔 수 없지.', go: 'auto', fill: 'start' },
     { t: '그래도 좋은 하루 보내.', go: 'auto' },
     { t: '고양이가 전해주라고 한 게 있어서 그것만 줄게.', go: 'auto' },
     { t: '아까 쓰다듬어준 게 고마웠다고 하더라고.', go: 'auto' },
     { t: '자.', go: 'space', gift: 'show' },
-    { t: '고...마..워. 고마워 라고 써있네.', go: 'space', me: true },
+    { t: '고...마..워. 고마워 라고 써있네.', go: 'space', me: true, fill: 'end' },
     { t: '그럼 잘 가!', go: 'space', gift: 'hide' },
     { t: '안녕.', go: 'end', me: true }
   ];
@@ -546,6 +730,8 @@ updateDepth();   // friend 앞뒤 순서 정하기
     if (line.img) { bigdog.src = 'images/' + line.img + '.png'; bigdog.hidden = false; }   // 큰 강아지 등장/표정 바꾸기
     if (line.gift === 'show') { gift.hidden = false; bigdog.hidden = true; }    // 편지 등장 + 큰 강아지 숨김
     if (line.gift === 'hide') { gift.hidden = true; bigdog.hidden = false; }    // 편지 사라짐 + 큰 강아지 다시 등장
+    if (line.fill === 'start' && window.startEndFill) window.startEndFill();               // 100% 채우기 시작
+    if (line.fill === 'end' && window.finishEndFill) window.finishEndFill(5000, window.gameOver);   // 100% 완성 → 5초 뒤 끝
     portrait.src = line.me ? 'images/friend_icon.png' : 'images/dog_icon.png';   // 내 대사면 friend 아이콘
     typeText(line.t, function () {
       if (line.go === 'auto') autoTimer = setTimeout(next, AUTO);
@@ -637,10 +823,33 @@ updateDepth();   // friend 앞뒤 순서 정하기
     textEl.textContent = '';
   }
 
-  // vacant 화면이 열리면 시작, 닫히면(exit / ESC) 초기화
+  // ── 나가기 / 다시 들어오기 ──
+  // 대화 도중에 나가면 그 자리에서 멈춰두고, 다시 들어오면 나가기 직전 대사부터 이어서
+  // 대화를 다 끝내고 나갔으면 다음에 들어올 때 처음부터
+  var current = null;     // 지금 나오고 있는 대사
+  var entered = false;    // 이 화면 대화가 시작됐는지
+  var origNext = next;
+  next = function () { current = queue[0] || null; origNext(); };   // 대사가 넘어갈 때마다 지금 대사 기억
+
   new MutationObserver(function () {
-    reset();
-    if (!scene.hidden) startScene();
+    if (scene.hidden) {                                   // 나갈 때
+      if (entered && scene.dataset.paused === 'yes') {    // 대화 도중이면: 멈추기만
+        clearInterval(typingTimer);
+        clearTimeout(autoTimer);
+        waitSpace = false;
+      } else {                                            // 대화 끝났으면: 처음 상태로
+        reset();
+        entered = false;
+      }
+      return;
+    }
+    if (entered) {                                        // 다시 들어올 때: 나가기 직전 대사부터
+      if (current) { queue.unshift(current); next(); }
+    } else {                                              // 처음 들어올 때
+      reset();
+      entered = true;
+      startScene();
+    }
   }).observe(scene, { attributes: true, attributeFilter: ['hidden'] });
 })();
 
@@ -826,10 +1035,33 @@ updateDepth();   // friend 앞뒤 순서 정하기
     document.getElementById('mushroom-portrait').src = 'images/friend_icon.png';   // 아이콘 처음으로
   }
 
-  // mushroom 화면이 열리면 시작, 닫히면(exit / ESC) 초기화
+  // ── 나가기 / 다시 들어오기 ──
+  // 대화 도중에 나가면 그 자리에서 멈춰두고, 다시 들어오면 나가기 직전 대사부터 이어서
+  // 대화를 다 끝내고 나갔으면 다음에 들어올 때 처음부터
+  var current = null;     // 지금 나오고 있는 대사
+  var entered = false;    // 이 화면 대화가 시작됐는지
+  var origNext = next;
+  next = function () { current = queue[0] || null; origNext(); };   // 대사가 넘어갈 때마다 지금 대사 기억
+
   new MutationObserver(function () {
-    reset();
-    if (!scene.hidden) startScene();
+    if (scene.hidden) {                                   // 나갈 때
+      if (entered && scene.dataset.paused === 'yes') {    // 대화 도중이면: 멈추기만
+        clearInterval(typingTimer);
+        clearTimeout(autoTimer);
+        waitSpace = false;
+      } else {                                            // 대화 끝났으면: 처음 상태로
+        reset();
+        entered = false;
+      }
+      return;
+    }
+    if (entered) {                                        // 다시 들어올 때: 나가기 직전 대사부터
+      if (current) { queue.unshift(current); next(); }
+    } else {                                              // 처음 들어올 때
+      reset();
+      entered = true;
+      startScene();
+    }
   }).observe(scene, { attributes: true, attributeFilter: ['hidden'] });
 })();
 
@@ -944,7 +1176,8 @@ updateDepth();   // friend 앞뒤 순서 정하기
   }
 
   // boy 클릭 → 대사창 등장 → 대사 → 스페이스바 → 어두워지고 선택지
-  boy.addEventListener('click', function () {
+  boy.addEventListener('click', function (e) {
+    if (e.isTrusted) return;                  // 마우스 클릭은 무시 (스페이스바로만 대화 시작)
     if (started) return;
     started = true;
     boy.classList.add('is-clicked');          // 클릭 후엔 드롭섀도우 끄기
@@ -995,7 +1228,7 @@ updateDepth();   // friend 앞뒤 순서 정하기
 
   // 스페이스바 → 다음으로 (선택지 등장)
   window.addEventListener('keydown', function (e) {
-    if (screenSubway.hidden || e.code !== 'Space') return;
+    if (screenSubway.hidden || e.code !== 'Space' || !document.getElementById('screen-tutorial').hidden) return;
     e.preventDefault();
     e.stopImmediatePropagation();                              // 뒤에 있는 기본 화면은 반응 안 하게
     if (!document.getElementById('travel').hidden) return;     // 까만 화면 중에는 무시
@@ -1182,11 +1415,32 @@ updateDepth();   // friend 앞뒤 순서 정하기
     portrait.src = 'images/friend_icon.png';               // 아이콘 처음으로
   }
 
-  // cat 화면이 열리면 대화 시작, 닫히면 초기화
+  // ── 나가기 / 다시 들어오기 ──
+  // 대화 도중에 나가면 그 자리에서 멈춰두고, 다시 들어오면 나가기 직전 대사부터 이어서
+  // 대화를 다 끝내고 나갔으면 다음에 들어올 때 처음부터
+  var current = null;     // 지금 나오고 있는 대사
+  var entered = false;    // 이 화면 대화가 시작됐는지
+  var origNext = next;
+  next = function () { current = queue[0] || null; origNext(); };   // 대사가 넘어갈 때마다 지금 대사 기억
+
   var catWatcher = new MutationObserver(function () {
-    reset();
-    if (!scene.hidden) {
-      openedAt = performance.now();
+    if (scene.hidden) {                                   // 나갈 때
+      if (entered && scene.dataset.paused === 'yes') {    // 대화 도중이면: 멈추기만
+        clearInterval(typingTimer);
+        clearTimeout(waitTimer);
+        waiting = false;
+      } else {                                            // 대화 끝났으면: 처음 상태로
+        reset();
+        entered = false;
+      }
+      return;
+    }
+    openedAt = performance.now();
+    if (entered) {                                        // 다시 들어올 때: 나가기 직전 대사부터
+      if (current) { queue.unshift(current); next(); }
+    } else {                                              // 처음 들어올 때
+      reset();
+      entered = true;
       play(START, function () {            // 첫 대사들 끝나면 어두워지고 선택지
         dim.classList.add('is-on');
         choices.hidden = false;
@@ -1234,12 +1488,12 @@ updateDepth();   // friend 앞뒤 순서 정하기
   ];
 
   var TALK = [
-    { t: '너, 내가 준 거 받았지?', go: 'space', img: 'bigcat_hmm' },
+    { t: '너, 내가 준 거 받았지?', go: 'space', img: 'bigcat_hmm', fill: 'start' },
     { t: '응. 이거?', go: 'space', me: true },
     { t: '그거... 읽어봤어?', go: 'space' },
     { t: '아니, 아직. 받은지 얼마 안됐거든.', go: 'space', me: true },
     { t: '펼쳐봐.', go: 'space' },
-    { t: '고..마.....워.', go: 'space', me: true, letter: 'show' },
+    { t: '고..마.....워.', go: 'space', me: true, letter: 'show', fill: 'end' },
     { t: '흥.', go: 'space', letter: 'hide' },
     { t: '고마울 것 까지야. 잘 간직할게.', go: 'space', me: true },
     { t: '그러시던가...', go: 'space' },
@@ -1276,6 +1530,8 @@ updateDepth();   // friend 앞뒤 순서 정하기
     if (line.img) { bigcat.src = 'images/' + line.img + '.png'; bigcat.hidden = false; }   // 큰 고양이 등장/표정 바꾸기
     if (line.letter === 'show') { letter.hidden = false; bigcat.hidden = true; }    // 편지 등장 + 큰 고양이 숨김
     if (line.letter === 'hide') { letter.hidden = true; bigcat.hidden = false; }    // 편지 사라짐 + 큰 고양이 다시 등장
+    if (line.fill === 'start' && window.startEndFill) window.startEndFill();               // 100% 채우기 시작
+    if (line.fill === 'end' && window.finishEndFill) window.finishEndFill(5000, window.gameOver);   // 100% 완성 → 5초 뒤 끝
     dialog.hidden = false;   // 대사 시작하면 대사창 보이기
     portrait.src = line.me ? 'images/friend_icon.png' : 'images/cat_icon.png';     // 내 대사면 friend 아이콘
     typeText(line.t, function () {
@@ -1319,11 +1575,32 @@ updateDepth();   // friend 앞뒤 순서 정하기
     portrait.src = 'images/friend_icon.png';       // 아이콘 처음으로
   }
 
-  // cat2 화면이 열리면 시작 (내 대사 → 작은 고양이 빛남), 닫히면 초기화
+  // ── 나가기 / 다시 들어오기 ──
+  // 대화 도중에 나가면 그 자리에서 멈춰두고, 다시 들어오면 나가기 직전 대사부터 이어서
+  // 대화를 다 끝내고 나갔으면 다음에 들어올 때 처음부터
+  var current = null;     // 지금 나오고 있는 대사
+  var entered = false;    // 이 화면 대화가 시작됐는지
+  var origNext = next;
+  next = function () { current = queue[0] || null; origNext(); };   // 대사가 넘어갈 때마다 지금 대사 기억
+
   new MutationObserver(function () {
-    reset();
-    if (!scene.hidden) {
-      openedAt = performance.now();
+    if (scene.hidden) {                                   // 나갈 때
+      if (entered && scene.dataset.paused === 'yes') {    // 대화 도중이면: 멈추기만
+        clearInterval(typingTimer);
+        clearTimeout(autoTimer);
+        waitSpace = false;
+      } else {                                            // 대화 끝났으면: 처음 상태로
+        reset();
+        entered = false;
+      }
+      return;
+    }
+    openedAt = performance.now();
+    if (entered) {                                        // 다시 들어올 때: 나가기 직전 대사부터
+      if (current) { queue.unshift(current); next(); }
+    } else {                                              // 처음 들어올 때
+      reset();
+      entered = true;
       play(START, function () {
         smallcat.classList.add('is-glow');
         canClick = true;
@@ -1378,12 +1655,19 @@ updateDepth();   // friend 앞뒤 순서 정하기
     { t: '일단 여기 앉아봐요.', go: 'space', big: 'happy' }
   ];
 
+  // 이름 뒤 '이요' / '요': 한글은 끝 글자 받침 있으면 '이요', 없으면 '요' / 영어는 a·e·i·o·u로 끝나면 '요', 나머지는 '이요'
+  function iyo(name) {
+    var c = name.charCodeAt(name.length - 1);
+    if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 ? '이요' : '요';
+    return /[aeiou]$/i.test(name) ? '요' : '이요';
+  }
+
   function sitLines() {
     var name = window.playerName || '';
     return [
       { t: '하하, 고마워요.', go: 'auto' },
       { t: '이름이 어떻게 되세요?', go: 'space' },
-      { t: name + '이요.', go: 'space', me: true },
+      { t: name + iyo(name) + '.', go: 'space', me: true },
       { t: '아, ' + name + '씨. 아니글쎄...', go: 'auto', big: 'hand' },
       { t: '제가아까버섯칼국수를먹으러갔는데너무매워서큰일날뻔했지뭐예요아니그래서사장님한테컴플레인을걸까말까하다가너무피곤할것같기도하고사장님잘못은아니니까그냥걸어서걸어서걷다가여기까지온거예요그런데전시를하는지마는지사람도없고이상하게여기가다조용하고길거리에는고양이밖에없더라고요이상하죠하여튼그래서...', go: 'space', fast: true },
       { t: '아...네...', go: 'space', me: true },
@@ -1505,10 +1789,33 @@ updateDepth();   // friend 앞뒤 순서 정하기
     box.style.justifyContent = '';
   }
 
-  // museum 화면이 열리면 혼잣말 시작, 닫히면(exit / ESC) 초기화
+  // ── 나가기 / 다시 들어오기 ──
+  // 대화 도중에 나가면 그 자리에서 멈춰두고, 다시 들어오면 나가기 직전 대사부터 이어서
+  // 대화를 다 끝내고 나갔으면 다음에 들어올 때 처음부터
+  var current = null;     // 지금 나오고 있는 대사
+  var entered = false;    // 이 화면 대화가 시작됐는지
+  var origNext = next;
+  next = function () { current = queue[0] || null; origNext(); };   // 대사가 넘어갈 때마다 지금 대사 기억
+
   new MutationObserver(function () {
-    reset();
-    if (!scene.hidden) startScene();
+    if (scene.hidden) {                                   // 나갈 때
+      if (entered && scene.dataset.paused === 'yes') {    // 대화 도중이면: 멈추기만
+        clearInterval(typingTimer);
+        clearTimeout(autoTimer);
+        waitSpace = false;
+      } else {                                            // 대화 끝났으면: 처음 상태로
+        reset();
+        entered = false;
+      }
+      return;
+    }
+    if (entered) {                                        // 다시 들어올 때: 나가기 직전 대사부터
+      if (current) { queue.unshift(current); next(); }
+    } else {                                              // 처음 들어올 때
+      reset();
+      entered = true;
+      startScene();
+    }
   }).observe(scene, { attributes: true, attributeFilter: ['hidden'] });
 })();
 
@@ -1729,10 +2036,33 @@ updateDepth();   // friend 앞뒤 순서 정하기
     pea.classList.remove('is-dropping', 'is-absorbed');      // 콩 처음 상태로
   }
 
-  // mountain 화면이 열리면 시작, 닫히면(exit / ESC) 초기화
+  // ── 나가기 / 다시 들어오기 ──
+  // 대화 도중에 나가면 그 자리에서 멈춰두고, 다시 들어오면 나가기 직전 대사부터 이어서
+  // 대화를 다 끝내고 나갔으면 다음에 들어올 때 처음부터
+  var current = null;     // 지금 나오고 있는 대사
+  var entered = false;    // 이 화면 대화가 시작됐는지
+  var origNext = next;
+  next = function () { current = queue[0] || null; origNext(); };   // 대사가 넘어갈 때마다 지금 대사 기억
+
   new MutationObserver(function () {
-    reset();
-    if (!scene.hidden) startScene();
+    if (scene.hidden) {                                   // 나갈 때
+      if (entered && scene.dataset.paused === 'yes') {    // 대화 도중이면: 멈추기만
+        clearInterval(typingTimer);
+        clearTimeout(autoTimer);
+        waitSpace = false;
+      } else {                                            // 대화 끝났으면: 처음 상태로
+        reset();
+        entered = false;
+      }
+      return;
+    }
+    if (entered) {                                        // 다시 들어올 때: 나가기 직전 대사부터
+      if (current) { queue.unshift(current); next(); }
+    } else {                                              // 처음 들어올 때
+      reset();
+      entered = true;
+      startScene();
+    }
   }).observe(scene, { attributes: true, attributeFilter: ['hidden'] });
 })();
 
@@ -1825,9 +2155,23 @@ updateDepth();   // friend 앞뒤 순서 정하기
 (function () {
   var tutorial = document.getElementById('screen-tutorial');
 
+  // 튜토리얼 열릴 때 이름 넣기 (한글: 받침 있으면 '이', 없으면 '가' / 영어: a·e·i·o·u로 끝나면 '가', 나머지 '이')
+  new MutationObserver(function () {
+    if (tutorial.hidden) return;
+    var name = window.playerName || '';
+    var c = name.charCodeAt(name.length - 1);
+    var ga = (c >= 0xAC00 && c <= 0xD7A3) ? ((c - 0xAC00) % 28 ? '이' : '가') : (/[aeiou]$/i.test(name) ? '가' : '이');
+    tutorial.querySelectorAll('.tutorial-name').forEach(function (el) { el.textContent = name + ga; });
+  }).observe(tutorial, { attributes: true, attributeFilter: ['hidden'] });
   // 방법 버튼 → 튜토리얼 열기
   document.getElementById('btn-how').addEventListener('click', function (e) {
     e.preventDefault();                       // 주소창 #how 안 바뀌게
+    tutorial.hidden = false;
+  });
+
+  // 지하철 화면의 방법 버튼 → 같은 튜토리얼 열기
+  document.getElementById('btn-how-subway').addEventListener('click', function (e) {
+    e.preventDefault();
     tutorial.hidden = false;
   });
 
@@ -1843,4 +2187,59 @@ updateDepth();   // friend 앞뒤 순서 정하기
     e.stopImmediatePropagation();
     if (e.key === 'Escape') tutorial.hidden = true;
   }, true);
+})();
+
+// ── 지하철 화면: 방법 버튼이 두 번 반짝이면 'space bar를 눌러보세요' 안내 ──
+(function () {
+  var how = document.getElementById('btn-how-subway');
+  var hint = document.getElementById('subway-hint');
+  var travel = document.getElementById('travel');
+  var WAIT = 2400;         // 반짝 두 번 = 1.2초 × 2 (ms)
+  var since = 0;           // 방법이 보이게 반짝이기 시작한 시각
+  var done = false;        // 스페이스바를 한 번 누르면 true → 다시 안 뜸
+  var subway = document.getElementById('screen-subway-intro');
+
+  function check(now) {
+    if (subway.hidden) done = false;                                   // 지하철 화면을 떠나면 다음 판을 위해 되돌리기
+    var on = !done && how.classList.contains('is-selected') && travel.hidden;   // 스페이스바를 아직 안 눌렀고, 방법이 선택돼 있고, 까만 화면이 없을 때
+    if (!on) since = 0;
+    else if (!since) since = now;
+    hint.classList.toggle('is-on', on && now - since >= WAIT);
+    requestAnimationFrame(check);
+  }
+
+  requestAnimationFrame(check);
+
+    // 지하철 화면에서 스페이스바를 누르면 안내 글씨 사라짐 (그 뒤로는 다시 안 뜸)
+  window.addEventListener('keyup', function (e) {
+    if (e.code === 'Space' && !subway.hidden && travel.hidden) done = true;
+  });
+})();
+
+// ── 산 화면: '커서를 움직여 경치를 둘러보세요' 안내 → 커서 움직이면 0.4초 뒤 사라짐 ──
+(function () {
+  var scene = document.getElementById('scene-mountain');
+  var hint = document.getElementById('mountain-hint');
+  var travel = document.getElementById('travel');
+  var HIDE_AFTER = 400;    // 커서 움직인 뒤 사라지기까지 (ms)
+  var done = false;        // 이번에 들어와서 커서를 움직였는지
+  var hideTimer = null;
+
+  // 산 화면에 들어올 때마다 다시 보이게 준비
+  new MutationObserver(function () {
+    if (!scene.hidden) { done = false; clearTimeout(hideTimer); hideTimer = null; }
+  }).observe(scene, { attributes: true, attributeFilter: ['hidden'] });
+
+  // 까만 화면이 걷히고 아직 커서를 안 움직였으면 보이기
+  function check() {
+    hint.classList.toggle('is-on', !scene.hidden && travel.hidden && !done);
+    requestAnimationFrame(check);
+  }
+  requestAnimationFrame(check);
+
+  // 커서를 움직이면 0.4초 뒤 사라짐 (이번 방문 동안은 다시 안 뜸)
+  window.addEventListener('mousemove', function () {
+    if (scene.hidden || !travel.hidden || done || hideTimer) return;
+    hideTimer = setTimeout(function () { done = true; hideTimer = null; }, HIDE_AFTER);
+  });
 })();
